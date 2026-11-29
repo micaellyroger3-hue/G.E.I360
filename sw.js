@@ -1,10 +1,10 @@
-const CACHE_NAME = 'gei360-shell-v39';
+const CACHE_NAME = 'gei360-shell-v40';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
-  './modules.js?v=20261123-02',
+  './modules.js?v=20261129-01',
   './hr.js?v=20261119-07',
   './hr-time.js?v=20261123-01',
   './hr-time-compliance.js?v=20261123-01',
