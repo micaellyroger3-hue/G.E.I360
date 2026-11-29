@@ -287,7 +287,7 @@ async function erpRenderSectorOperations(options={}){
 }
 
 const erpSetPage= setPage;
-setPage=async function(page){erpStopBarcode();document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const titles={home:'Visão geral',cash:'Caixa',company:'Minha empresa',employees:'Funcionários',products:'Estoque',stock:'Movimentações',suppliers:'Fornecedores',customers:'Clientes',sales:'Vendas',purchases:'Compras',finance:'Financeiro',documents:'Documentos',reports:'Relatórios',categories:'Categorias',sector:'Operação do ramo'};$('pageTitle').textContent=titles[page]||'G.E.I360';if(page==='home'){return erpRenderDashboard()}if(page==='sector'){return erpRenderSectorOperations({readOnly:companyRole==='viewer'})}if(['company','employees'].includes(page)){return erpSetPage(page)}if(!companyId){return erpPageShell('Empresa necessária','Cadastre ou selecione uma empresa antes de usar os módulos.','<div class="notice">Acesse Minha empresa e conclua o cadastro.</div>')}if(!['owner','admin','manager'].includes(companyRole)){if(ERP[page])return erpRenderCrud(page,{readOnly:true});if(page==='stock')return erpRenderStock({readOnly:true});if(page==='sales')return erpRenderSales({readOnly:true});if(page==='purchases')return erpRenderPurchases({readOnly:true});if(page==='reports')return erpRenderReports();if(page==='cash')return erpRenderCash({readOnly:companyRole==='viewer'});}if(ERP[page])return erpRenderCrud(page);if(page==='stock')return erpRenderStock();if(page==='sales')return erpRenderSales();if(page==='purchases')return erpRenderPurchases();if(page==='reports')return erpRenderReports();if(page==='cash')return erpRenderCash()};
+setPage=async function(page){erpStopBarcode();document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const titles={home:'Visão geral',cash:'Caixa',company:'Minha empresa',employees:'Funcionários',products:'Estoque',stock:'Movimentações',suppliers:'Fornecedores',customers:'Clientes',sales:'Vendas',purchases:'Compras',finance:'Financeiro',documents:'Documentos',reports:'Relatórios',categories:'Categorias',sector:'Operação do ramo'};$('pageTitle').textContent=titles[page]||'G.E.I360';if(page==='home'){return erpRenderDashboard()}if(page==='sector'){return erpRenderSectorOperations({readOnly:companyRole==='viewer'})}if(['company','employees'].includes(page)){return erpSetPage(page)}if(!companyId){return erpPageShell('Empresa necessária','Cadastre ou selecione uma empresa antes de usar os módulos.','<div class="notice">Acesse Minha empresa e conclua o cadastro.</div>')}if(!['owner','admin','manager'].includes(companyRole)){if(ERP[page])return erpRenderCrud(page,{readOnly:true});if(page==='stock')return erpRenderStock({readOnly:true});if(page==='sales')return erpRenderSales({readOnly:companyRole!=='employee'});if(page==='purchases')return erpRenderPurchases({readOnly:true});if(page==='reports')return erpRenderReports();if(page==='cash')return erpRenderCash({readOnly:companyRole==='viewer'});}if(ERP[page])return erpRenderCrud(page);if(page==='stock')return erpRenderStock();if(page==='sales')return erpRenderSales();if(page==='purchases')return erpRenderPurchases();if(page==='reports')return erpRenderReports();if(page==='cash')return erpRenderCash()};
 
 
 // Proteções de interação: mantém os controles principais funcionais mesmo após
@@ -382,6 +382,7 @@ function geiPageIsEnabled(page) {
   if (companyRole === 'employee') {
     if (page === 'timeclock') return geiModuleEnabled('rh');
     if (page === 'cash') return geiModuleEnabled('pdv');
+    if (page === 'sales') return geiModuleEnabled('pdv') && geiModuleEnabled('vendas') && geiModuleEnabled('produtos_servicos') && geiModuleEnabled('estoque');
     if (page === 'sector') return geiModuleEnabled('servicos') || geiModuleEnabled('industria');
     return false;
   }
@@ -414,6 +415,7 @@ function geiRenderModuleNavigation() {
   if (companyRole === 'employee') {
     if (geiModuleEnabled('servicos') || geiModuleEnabled('industria')) geiAddNavButton(nav,'sector');
     if (geiModuleEnabled('rh')) geiAddNavButton(nav,'timeclock');
+    if (geiModuleEnabled('pdv') && geiModuleEnabled('vendas') && geiModuleEnabled('produtos_servicos') && geiModuleEnabled('estoque')) geiAddNavButton(nav,'sales');
     if (geiModuleEnabled('pdv')) geiAddNavButton(nav,'cash');
     nav.querySelectorAll('[data-page]').forEach(button => {
       button.onclick = () => setPage(button.dataset.page);
