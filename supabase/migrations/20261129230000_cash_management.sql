@@ -113,7 +113,7 @@ begin
   end if;
   return new;
 end;
-$;
+$cash$;
 revoke all on function private.cash_session_close_guard() from public, anon, authenticated;
 drop trigger if exists cash_session_close_guard on public.cash_sessions;
 create trigger cash_session_close_guard before update on public.cash_sessions
@@ -132,7 +132,7 @@ begin
   end if;
   return new;
 end;
-$;
+$cash$;
 revoke all on function private.cash_validate_transaction_session() from public, anon, authenticated;
 drop trigger if exists cash_validate_transaction_session on public.cash_transactions;
 create trigger cash_validate_transaction_session before insert on public.cash_transactions
