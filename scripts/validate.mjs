@@ -401,3 +401,8 @@ assert.ok(cashFinanceMigration.includes('cash_create_financial_entry') && cashFi
 
 const pdvSalesMigration = fs.readFileSync('supabase/migrations/20261129232452_cash_pdv_employee_sales.sql', 'utf8').toLowerCase();
 assert.ok(pdvSalesMigration.includes('private.create_sale_cart') && pdvSalesMigration.includes("'employee'") && pdvSalesMigration.includes("'pdv'"), 'PDV employee sale permission must be gated by the company PDV module');
+
+const pdvReadMigration = fs.readFileSync('supabase/migrations/20261129232648_cash_pdv_employee_read.sql', 'utf8').toLowerCase();
+for (const policy of ['products_member_read','sales_member_read','sale_items_member_read','customers_member_read']) {
+  assert.ok(pdvReadMigration.includes(policy) && pdvReadMigration.includes("private.is_company_module_enabled(company_id,array['employee'])"), 'PDV employee read policy missing: ' + policy);
+}
