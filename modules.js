@@ -615,7 +615,7 @@ drawEmployees = function() {
     actions.appendChild(button);
   }
 };
-const geiSetPageWithHealth=setPage;setPage=async function(page){if(page==='cash'){if(!geiPageIsEnabled('cash')){erpPageShell('Acesso não permitido','O módulo Frente de Caixa não está habilitado.','');return}return erpRenderCash()}if(page==='health'){if(!geiPageIsEnabled('finance')){erpPageShell('Acesso não permitido','O módulo Financeiro não está habilitado.','');return}return erpRenderHealth()}return geiSetPageWithHealth(page)};
+const geiSetPageWithHealth=setPage;setPage=async function(page){if(page==='cash'){if(!geiPageIsEnabled('cash')){erpPageShell('Acesso não permitido','O módulo Frente de Caixa não está habilitado.','');return}document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page==='cash'));$('pageTitle').textContent='Caixa';return erpRenderCash()}if(page==='health'){if(!geiPageIsEnabled('finance')){erpPageShell('Acesso não permitido','O módulo Financeiro não está habilitado.','');return}return erpRenderHealth()}return geiSetPageWithHealth(page)};
 document.addEventListener('click', async event => {
   const button = event.target.closest('[data-employee-invite]');
   if (!button) return;
