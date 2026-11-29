@@ -13,9 +13,9 @@ const erpFmt=v=>(ERP_LABELS[v]||v||'—');
 const erpMoney=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 function erpField(f,row={}){const [key,label,type='text',required=false,opts]=f;let value=row[key]??(key==='unit'?'un':key==='status'?'pending':key==='entry_type'?'expense':'');if(type==='category')return '<div class="field"><label>'+label+'</label><select name="'+key+'"><option value="">Sem categoria</option>'+erpCategories.map(c=>'<option value="'+esc(c.id)+'" '+(String(value)===String(c.id)?'selected':'')+'>'+esc(c.name)+(c.is_active?'':' (inativa)')+'</option>').join('')+'</select></div>';if(type==='select')return '<div class="field"><label>'+label+'</label><select name="'+key+'" '+(required?'required':'')+'>'+opts.map(o=>'<option value="'+o+'" '+(String(value)===o?'selected':'')+'>'+erpFmt(o)+'</option>').join('')+'</select></div>';return '<div class="field"><label>'+label+'</label><input name="'+key+'" type="'+type+'" '+(required?'required':'')+' '+(type==='number'?'step="0.001" min="0"':'')+' value="'+esc(value)+'"></div>'}
 async function erpLoad(table){
- const all=[];const pageSize=500;let offset=0;
+ const all=[];const pageSize=500;let offset=0;const orderColumn=table==='cash_sessions'?'opened_at':'created_at';
  while(true){
-  const rows=await api('/rest/v1/'+table+'?select=*&company_id=eq.'+companyId+'&order=created_at.desc,id.desc&limit='+pageSize+'&offset='+offset);
+  const rows=await api('/rest/v1/'+table+'?select=*&company_id=eq.'+companyId+'&order='+orderColumn+'.desc,id.desc&limit='+pageSize+'&offset='+offset);
   if(!Array.isArray(rows))throw Error('Resposta inválida ao carregar '+table+'.');
   all.push(...rows);if(rows.length<pageSize)break;offset+=pageSize;
  }
