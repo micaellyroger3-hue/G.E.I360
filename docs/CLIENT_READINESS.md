@@ -1,5 +1,16 @@
 # G.E.I360 — checklist de preparação para clientes
 
+## Atualização de implementação — 29/11/2026
+
+- Caixa/PDV foi implementado na branch de reconciliação: contas de dinheiro/banco/carteira digital, sessões de abertura/fechamento, movimentos, recebimentos e integração com Financeiro.
+- Testes SQL transacionais autenticados confirmaram recebimento, baixa financeira, venda de funcionário e baixa de estoque; os testes foram revertidos e não deixaram dados de teste.
+- Banco atual: 36/36 tabelas públicas com RLS, 136 políticas e 0 tabelas com FORCE RLS.
+- As migrations do Caixa/PDV e a correção de vínculo financeiro do RH estão aplicadas no Supabase de produção e registradas no histórico remoto.
+- A interface ainda não está publicada no GitHub Pages: a PR #48 continua aberta e em rascunho. O link público permanece na versão anterior.
+- Não anunciar conciliação bancária automática, transferência entre contas, adquirentes/Pix, emissão fiscal ou marketplace como disponíveis.
+- Permanecem pendentes backup/restauração comprovados, dry-run do Supabase CLI, revisão das quatro migrations-base históricas, confirmação de schemas expostos pela Data API, proteção contra senhas vazadas e homologação visual autenticada em dispositivos.
+
+
 ## Estado verificado em 25/11/2026
 
 - PRs de segurança e navegação #31, #36, #37, #38, #40 e #41 integrados à branch main.
