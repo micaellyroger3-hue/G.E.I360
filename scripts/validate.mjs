@@ -395,3 +395,6 @@ const cashIndexMigration = fs.readFileSync('supabase/migrations/20261129232113_c
 for (const indexName of ['cash_accounts_created_by_idx','cash_sessions_opened_by_idx','cash_sessions_closed_by_idx','cash_transactions_company_session_idx','cash_transactions_created_by_idx']) {
   assert.ok(cashIndexMigration.includes(indexName), 'Cash foreign key index missing: ' + indexName);
 }
+
+const cashFinanceMigration = fs.readFileSync('supabase/migrations/20261129232338_cash_manual_finance_link.sql', 'utf8').toLowerCase();
+assert.ok(cashFinanceMigration.includes('cash_create_financial_entry') && cashFinanceMigration.includes('returning id into new.financial_entry_id'), 'Manual cash receipts and expenses must create linked financial entries');
