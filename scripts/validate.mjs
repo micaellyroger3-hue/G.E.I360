@@ -382,3 +382,38 @@ for (const rpc of ['create_company','create_sale_cart','hr_claim_employee_accoun
   assert.ok(privateRpcMigration.includes('select private.' + rpc), 'Public RPC wrapper must call private implementation: ' + rpc);
 }
 assert.ok((privateRpcMigration.match(/security invoker/g) || []).length >= 6, 'All public RPC wrappers must be SECURITY INVOKER');
+
+const cashMigration = fs.readFileSync('supabase/migrations/20261129231840_cash_management.sql', 'utf8').toLowerCase();
+assert.ok(modules.includes('async function erpRenderCash(') && modules.includes("pdv: ['cash']"), 'Cash module must be implemented and mapped to the PDV catalog');
+assert.ok(modules.includes('cash_transactions') && modules.includes('cash_sessions') && modules.includes('financial_entry_id'), 'Cash module must use persisted accounts, sessions and linked financial entries');
+for (const object of ['create table if not exists public.cash_accounts','create table if not exists public.cash_sessions','create table if not exists public.cash_transactions','enable row level security','cash_mark_financial_entry_paid','cash_validate_transaction_session']) {
+  assert.ok(cashMigration.includes(object), 'Cash migration missing security or schema requirement: ' + object);
+}
+assert.ok(cashMigration.includes("private.is_company_module_enabled(company_id,'pdv')"), 'Cash tables must be protected by company PDV module access');
+
+const cashIndexMigration = fs.readFileSync('supabase/migrations/20261129232113_cash_management_fk_indexes.sql', 'utf8').toLowerCase();
+for (const indexName of ['cash_accounts_created_by_idx','cash_sessions_opened_by_idx','cash_sessions_closed_by_idx','cash_transactions_company_session_idx','cash_transactions_created_by_idx']) {
+  assert.ok(cashIndexMigration.includes(indexName), 'Cash foreign key index missing: ' + indexName);
+}
+
+const cashFinanceMigration = fs.readFileSync('supabase/migrations/20261129232338_cash_manual_finance_link.sql', 'utf8').toLowerCase();
+assert.ok(cashFinanceMigration.includes('cash_create_financial_entry') && cashFinanceMigration.includes('returning id into new.financial_entry_id'), 'Manual cash receipts and expenses must create linked financial entries');
+
+const pdvSalesMigration = fs.readFileSync('supabase/migrations/20261129232452_cash_pdv_employee_sales.sql', 'utf8').toLowerCase();
+assert.ok(pdvSalesMigration.includes('private.create_sale_cart') && pdvSalesMigration.includes("'employee'") && pdvSalesMigration.includes("'pdv'"), 'PDV employee sale permission must be gated by the company PDV module');
+
+const pdvReadMigration = fs.readFileSync('supabase/migrations/20261129232648_cash_pdv_employee_read.sql', 'utf8').toLowerCase();
+for (const policy of ['products_member_read','sales_member_read','sale_items_member_read','customers_member_read']) {
+  assert.ok(pdvReadMigration.includes(policy) && pdvReadMigration.includes("private.is_company_module_enabled(company_id,array['employee'])"), 'PDV employee read policy missing: ' + policy);
+}
+
+assert.ok(modules.includes("if (page === 'sales') return geiModuleEnabled('pdv')") && modules.includes("erpRenderSales({readOnly:companyRole!=='employee'})"), 'Authorized PDV employees must have a writable sales screen');
+
+const pdvReceivableMigration = fs.readFileSync('supabase/migrations/20261129232857_cash_pdv_read_sale_receivables.sql', 'utf8').toLowerCase();
+assert.ok(pdvReceivableMigration.includes("entry_type = 'income'") && pdvReceivableMigration.includes("source_type = 'sale'") && pdvReceivableMigration.includes("private.is_company_module_enabled(company_id,'pdv')"), 'PDV employees may only read sales receivables through the cash module');
+
+const cashPaymentFix = fs.readFileSync('supabase/migrations/20261129232931_cash_financial_payment_trigger_fix.sql', 'utf8').toLowerCase();
+assert.ok(cashPaymentFix.includes("set status = 'paid'") && cashPaymentFix.includes('paid_at = new.created_at') && !cashPaymentFix.includes('updated_at = now()'), 'Cash settlement must only update fields allowed by linked-finance protection');
+
+const cashPaymentFix2 = fs.readFileSync('supabase/migrations/20261129233011_cash_financial_payment_trigger_fix2.sql', 'utf8').toLowerCase();
+assert.ok(cashPaymentFix2.includes("set status = 'paid'") && cashPaymentFix2.includes('paid_at = new.created_at') && !cashPaymentFix2.includes('payment_method =') && !cashPaymentFix2.includes('updated_at ='), 'Linked sale settlement must preserve protected source fields');
