@@ -414,3 +414,6 @@ assert.ok(pdvReceivableMigration.includes("entry_type = 'income'") && pdvReceiva
 
 const cashPaymentFix = fs.readFileSync('supabase/migrations/20261129232931_cash_financial_payment_trigger_fix.sql', 'utf8').toLowerCase();
 assert.ok(cashPaymentFix.includes("set status = 'paid'") && cashPaymentFix.includes('paid_at = new.created_at') && !cashPaymentFix.includes('updated_at = now()'), 'Cash settlement must only update fields allowed by linked-finance protection');
+
+const cashPaymentFix2 = fs.readFileSync('supabase/migrations/20261129233011_cash_financial_payment_trigger_fix2.sql', 'utf8').toLowerCase();
+assert.ok(cashPaymentFix2.includes("set status = 'paid'") && cashPaymentFix2.includes('paid_at = new.created_at') && !cashPaymentFix2.includes('payment_method =') && !cashPaymentFix2.includes('updated_at ='), 'Linked sale settlement must preserve protected source fields');
