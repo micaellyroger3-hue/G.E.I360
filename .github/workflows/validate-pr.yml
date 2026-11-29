@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - "feat/**"
+      - "feature/**"
       - "integration/**"
       - "fix/**"
       - "chore/**"
