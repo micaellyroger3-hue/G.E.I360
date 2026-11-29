@@ -97,7 +97,7 @@ with check (created_by = (select auth.uid()) and private.has_company_role(compan
 
 create or replace function private.cash_session_close_guard()
 returns trigger language plpgsql set search_path = ''
-as $
+as $cash$
 begin
   if old.status <> 'open' or new.status <> 'closed'
      or new.company_id is distinct from old.company_id
@@ -121,7 +121,7 @@ for each row execute function private.cash_session_close_guard();
 
 create or replace function private.cash_validate_transaction_session()
 returns trigger language plpgsql security definer set search_path = ''
-as $
+as $cash$
 begin
   if new.session_id is null or not exists (
     select 1 from public.cash_sessions s
