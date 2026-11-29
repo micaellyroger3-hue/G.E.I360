@@ -383,7 +383,7 @@ for (const rpc of ['create_company','create_sale_cart','hr_claim_employee_accoun
 }
 assert.ok((privateRpcMigration.match(/security invoker/g) || []).length >= 6, 'All public RPC wrappers must be SECURITY INVOKER');
 
-const cashMigration = fs.readFileSync('supabase/migrations/20261129230000_cash_management.sql', 'utf8').toLowerCase();
+const cashMigration = fs.readFileSync('supabase/migrations/20261129231840_cash_management.sql', 'utf8').toLowerCase();
 assert.ok(modules.includes('async function erpRenderCash(') && modules.includes("pdv: ['cash']"), 'Cash module must be implemented and mapped to the PDV catalog');
 assert.ok(modules.includes('cash_transactions') && modules.includes('cash_sessions') && modules.includes('financial_entry_id'), 'Cash module must use persisted accounts, sessions and linked financial entries');
 for (const object of ['create table if not exists public.cash_accounts','create table if not exists public.cash_sessions','create table if not exists public.cash_transactions','enable row level security','cash_mark_financial_entry_paid','cash_validate_transaction_session']) {
