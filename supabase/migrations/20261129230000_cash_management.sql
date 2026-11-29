@@ -86,14 +86,58 @@ create policy cash_sessions_insert on public.cash_sessions for insert to authent
 with check (opened_by = (select auth.uid()) and private.has_company_role(company_id,array['owner','admin','manager','employee']) and private.is_company_module_enabled(company_id,'pdv'));
 drop policy if exists cash_sessions_update on public.cash_sessions;
 create policy cash_sessions_update on public.cash_sessions for update to authenticated
-using (private.has_company_role(company_id,array['owner','admin','manager','employee']) and private.is_company_module_enabled(company_id,'pdv'))
-with check (private.has_company_role(company_id,array['owner','admin','manager','employee']) and private.is_company_module_enabled(company_id,'pdv'));
+using (status = 'open' and private.has_company_role(company_id,array['owner','admin','manager','employee']) and private.is_company_module_enabled(company_id,'pdv'))
+with check (status = 'closed' and closed_by = (select auth.uid()) and private.has_company_role(company_id,array['owner','admin','manager','employee']) and private.is_company_module_enabled(company_id,'pdv'));
 drop policy if exists cash_transactions_read on public.cash_transactions;
 create policy cash_transactions_read on public.cash_transactions for select to authenticated
 using (private.has_company_role(company_id,array['owner','admin','manager','employee','viewer']) and private.is_company_module_enabled(company_id,'pdv'));
 drop policy if exists cash_transactions_insert on public.cash_transactions;
 create policy cash_transactions_insert on public.cash_transactions for insert to authenticated
 with check (created_by = (select auth.uid()) and private.has_company_role(company_id,array['owner','admin','manager','employee']) and private.is_company_module_enabled(company_id,'pdv'));
+
+create or replace function private.cash_session_close_guard()
+returns trigger language plpgsql set search_path = ''
+as $
+begin
+  if old.status <> 'open' or new.status <> 'closed'
+     or new.company_id is distinct from old.company_id
+     or new.account_id is distinct from old.account_id
+     or new.opened_by is distinct from old.opened_by
+     or new.opening_amount is distinct from old.opening_amount
+     or new.opened_at is distinct from old.opened_at
+     or new.closed_by is distinct from (select auth.uid())
+     or new.closed_at is null
+     or new.closing_amount is null
+     or new.expected_amount is null then
+    raise exception 'A sessão só pode ser fechada uma vez, preservando os dados de abertura.';
+  end if;
+  return new;
+end;
+$;
+revoke all on function private.cash_session_close_guard() from public, anon, authenticated;
+drop trigger if exists cash_session_close_guard on public.cash_sessions;
+create trigger cash_session_close_guard before update on public.cash_sessions
+for each row execute function private.cash_session_close_guard();
+
+create or replace function private.cash_validate_transaction_session()
+returns trigger language plpgsql security definer set search_path = ''
+as $
+begin
+  if new.session_id is null or not exists (
+    select 1 from public.cash_sessions s
+     where s.id = new.session_id and s.company_id = new.company_id
+       and s.account_id = new.account_id and s.status = 'open'
+  ) then
+    raise exception 'Abra uma sessão de caixa para esta conta antes de registrar movimentos.';
+  end if;
+  return new;
+end;
+$;
+revoke all on function private.cash_validate_transaction_session() from public, anon, authenticated;
+drop trigger if exists cash_validate_transaction_session on public.cash_transactions;
+create trigger cash_validate_transaction_session before insert on public.cash_transactions
+for each row execute function private.cash_validate_transaction_session();
+
 create or replace function private.cash_mark_financial_entry_paid()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
