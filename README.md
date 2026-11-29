@@ -2,6 +2,13 @@
 
 Plataforma de gestão empresarial multiempresa, com módulos gerais e operações específicas por ramo.
 
+## Estado de implementação — 29/11/2026
+
+- Caixa/PDV implementado nesta branch: contas, abertura/fechamento, entradas/saídas, recebimentos e vínculo com o Financeiro.
+- Vendas no PDV podem ser registradas por funcionário quando PDV, Vendas, Produtos e Estoque estão habilitados.
+- O backend do Caixa e o fluxo transacional de venda/recebimento foram testados com rollback; nenhuma movimentação de teste ficou gravada.
+- **Atenção:** a interface atualizada ainda não foi publicada no GitHub Pages. O link público continua apontando para a versão anterior até a reconciliação e integração segura da PR #48.
+
 ## Acesso
 
 - **Aplicativo:** https://micaellyroger3-hue.github.io/G.E.I360/
@@ -19,6 +26,7 @@ Plataforma de gestão empresarial multiempresa, com módulos gerais e operaçõe
 - Clientes, fornecedores, categorias, produtos, SKU e código de barras.
 - Estoque, entradas, saídas e ajustes.
 - Compras e vendas com carrinho e integração com movimentações e lançamentos financeiros.
+- Caixa/PDV: contas da empresa, abertura e fechamento, entradas/saídas e recebimentos integrados ao Financeiro.
 - Contas a pagar e receber, documentos privados e anexos.
 - Painel de indicadores, relatórios e exportação CSV.
 - Operação por ramo: alimentação preparada; mercado e alimentos; comércio; serviços; distribuidora/e-commerce; construção.
