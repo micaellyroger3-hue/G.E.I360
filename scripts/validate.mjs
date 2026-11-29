@@ -390,3 +390,8 @@ for (const object of ['create table if not exists public.cash_accounts','create 
   assert.ok(cashMigration.includes(object), 'Cash migration missing security or schema requirement: ' + object);
 }
 assert.ok(cashMigration.includes("private.is_company_module_enabled(company_id,'pdv')"), 'Cash tables must be protected by company PDV module access');
+
+const cashIndexMigration = fs.readFileSync('supabase/migrations/20261129232113_cash_management_fk_indexes.sql', 'utf8').toLowerCase();
+for (const indexName of ['cash_accounts_created_by_idx','cash_sessions_opened_by_idx','cash_sessions_closed_by_idx','cash_transactions_company_session_idx','cash_transactions_created_by_idx']) {
+  assert.ok(cashIndexMigration.includes(indexName), 'Cash foreign key index missing: ' + indexName);
+}
