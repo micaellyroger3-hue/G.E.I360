@@ -406,3 +406,5 @@ const pdvReadMigration = fs.readFileSync('supabase/migrations/20261129232648_cas
 for (const policy of ['products_member_read','sales_member_read','sale_items_member_read','customers_member_read']) {
   assert.ok(pdvReadMigration.includes(policy) && pdvReadMigration.includes("private.is_company_module_enabled(company_id,array['employee'])"), 'PDV employee read policy missing: ' + policy);
 }
+
+assert.ok(modules.includes("if (page === 'sales') return geiModuleEnabled('pdv')") && modules.includes("erpRenderSales({readOnly:companyRole!=='employee'})"), 'Authorized PDV employees must have a writable sales screen');
