@@ -411,3 +411,6 @@ assert.ok(modules.includes("if (page === 'sales') return geiModuleEnabled('pdv')
 
 const pdvReceivableMigration = fs.readFileSync('supabase/migrations/20261129232857_cash_pdv_read_sale_receivables.sql', 'utf8').toLowerCase();
 assert.ok(pdvReceivableMigration.includes("entry_type = 'income'") && pdvReceivableMigration.includes("source_type = 'sale'") && pdvReceivableMigration.includes("private.is_company_module_enabled(company_id,'pdv')"), 'PDV employees may only read sales receivables through the cash module');
+
+const cashPaymentFix = fs.readFileSync('supabase/migrations/20261129232931_cash_financial_payment_trigger_fix.sql', 'utf8').toLowerCase();
+assert.ok(cashPaymentFix.includes("set status = 'paid'") && cashPaymentFix.includes('paid_at = new.created_at') && !cashPaymentFix.includes('updated_at = now()'), 'Cash settlement must only update fields allowed by linked-finance protection');
