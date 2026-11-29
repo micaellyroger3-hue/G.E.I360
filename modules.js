@@ -287,7 +287,7 @@ async function erpRenderSectorOperations(options={}){
 }
 
 const erpSetPage= setPage;
-setPage=async function(page){erpStopBarcode();document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const titles={home:'Visão geral',company:'Minha empresa',employees:'Funcionários',products:'Estoque',stock:'Movimentações',suppliers:'Fornecedores',customers:'Clientes',sales:'Vendas',purchases:'Compras',finance:'Financeiro',documents:'Documentos',reports:'Relatórios',categories:'Categorias',sector:'Operação do ramo'};$('pageTitle').textContent=titles[page]||'G.E.I360';if(page==='home'){return erpRenderDashboard()}if(page==='sector'){return erpRenderSectorOperations({readOnly:companyRole==='viewer'})}if(['company','employees'].includes(page)){return erpSetPage(page)}if(!companyId){return erpPageShell('Empresa necessária','Cadastre ou selecione uma empresa antes de usar os módulos.','<div class="notice">Acesse Minha empresa e conclua o cadastro.</div>')}if(!['owner','admin','manager'].includes(companyRole)){if(ERP[page])return erpRenderCrud(page,{readOnly:true});if(page==='stock')return erpRenderStock({readOnly:true});if(page==='sales')return erpRenderSales({readOnly:true});if(page==='purchases')return erpRenderPurchases({readOnly:true});if(page==='reports')return erpRenderReports();}if(ERP[page])return erpRenderCrud(page);if(page==='stock')return erpRenderStock();if(page==='sales')return erpRenderSales();if(page==='purchases')return erpRenderPurchases();if(page==='reports')return erpRenderReports()};
+setPage=async function(page){erpStopBarcode();document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const titles={home:'Visão geral',company:'Minha empresa',employees:'Funcionários',products:'Estoque',stock:'Movimentações',suppliers:'Fornecedores',customers:'Clientes',sales:'Vendas',purchases:'Compras',finance:'Financeiro',documents:'Documentos',reports:'Relatórios',categories:'Categorias',sector:'Operação do ramo'};$('pageTitle').textContent=titles[page]||'G.E.I360';if(page==='home'){return erpRenderDashboard()}if(page==='sector'){return erpRenderSectorOperations({readOnly:companyRole==='viewer'})}if(['company','employees'].includes(page)){return erpSetPage(page)}if(!companyId){return erpPageShell('Empresa necessária','Cadastre ou selecione uma empresa antes de usar os módulos.','<div class="notice">Acesse Minha empresa e conclua o cadastro.</div>')}if(!['owner','admin','manager'].includes(companyRole)){if(ERP[page])return erpRenderCrud(page,{readOnly:true});if(page==='stock')return erpRenderStock({readOnly:true});if(page==='sales')return erpRenderSales({readOnly:true});if(page==='purchases')return erpRenderPurchases({readOnly:true});if(page==='reports')return erpRenderReports();if(page==='cash')return erpRenderCash({readOnly:companyRole==='viewer'});}if(ERP[page])return erpRenderCrud(page);if(page==='stock')return erpRenderStock();if(page==='sales')return erpRenderSales();if(page==='purchases')return erpRenderPurchases();if(page==='reports')return erpRenderReports();if(page==='cash')return erpRenderCash()};
 
 
 // Proteções de interação: mantém os controles principais funcionais mesmo após
@@ -334,6 +334,7 @@ window.addEventListener('unhandledrejection', function(event) {
 // continuam sendo a barreira real de autorização.
 const GEI_MODULE_PAGES = {
   dashboard: ['home'],
+  pdv: ['cash'],
   cadastros: ['suppliers','customers','categories'],
   produtos_servicos: ['products'],
   estoque: ['stock'],
@@ -345,7 +346,7 @@ const GEI_MODULE_PAGES = {
   relatorios: ['reports']
 };
 const GEI_MODULE_LABELS = {
-  home:'Visão geral', sector:'Operação do ramo', company:'Minha empresa',
+  home:'Visão geral', cash:'Caixa', sector:'Operação do ramo', company:'Minha empresa',
   employees:'Funcionários', timepayroll:'Apuração de jornada', products:'Estoque', stock:'Movimentações',
   suppliers:'Fornecedores', customers:'Clientes', categories:'Categorias',
   sales:'Vendas', purchases:'Compras', finance:'Financeiro',
@@ -380,6 +381,7 @@ function geiPageIsEnabled(page) {
   if (!page) return false;
   if (companyRole === 'employee') {
     if (page === 'timeclock') return geiModuleEnabled('rh');
+    if (page === 'cash') return geiModuleEnabled('pdv');
     if (page === 'sector') return geiModuleEnabled('servicos') || geiModuleEnabled('industria');
     return false;
   }
@@ -388,7 +390,7 @@ function geiPageIsEnabled(page) {
   if (page === 'employees' || page === 'timepayroll') return ['owner','admin'].includes(companyRole) && geiModuleEnabled('rh');
   if (page === 'timeclock') return ['owner','admin','manager'].includes(companyRole) && geiModuleEnabled('rh');
   const pairs = {
-    home:'dashboard', employees:'rh', timeclock:'rh', timepayroll:'rh',
+    home:'dashboard', cash:'pdv', employees:'rh', timeclock:'rh', timepayroll:'rh',
     products:'produtos_servicos', stock:'estoque', suppliers:'cadastros',
     customers:'cadastros', categories:'cadastros', sales:'vendas', purchases:'compras',
     finance:'financeiro', documents:'fiscal', reports:'relatorios'
@@ -412,6 +414,7 @@ function geiRenderModuleNavigation() {
   if (companyRole === 'employee') {
     if (geiModuleEnabled('servicos') || geiModuleEnabled('industria')) geiAddNavButton(nav,'sector');
     if (geiModuleEnabled('rh')) geiAddNavButton(nav,'timeclock');
+    if (geiModuleEnabled('pdv')) geiAddNavButton(nav,'cash');
     nav.querySelectorAll('[data-page]').forEach(button => {
       button.onclick = () => setPage(button.dataset.page);
       button.classList.toggle('active',button.dataset.page===activePage);
@@ -419,6 +422,7 @@ function geiRenderModuleNavigation() {
     return;
   }
   if (geiModuleEnabled('dashboard')) geiAddNavButton(nav,'home');
+  if (geiModuleEnabled('pdv')) geiAddNavButton(nav,'cash');
   if (geiModuleEnabled('servicos') || geiModuleEnabled('industria')) geiAddNavButton(nav,'sector');
   geiAddNavButton(nav,'company');
   const order = [];
@@ -582,3 +586,75 @@ document.addEventListener('click', async event => {
     button.disabled = false;
   }
 });
+
+
+/* Caixa operacional: contas, sessões, movimentos e baixa atômica do financeiro via trigger. */
+async function erpRenderCash(options={}) {
+  const readOnly = !!options.readOnly || companyRole === 'viewer';
+  const money = erpMoney;
+  const accountTypeLabel = {cash:'Dinheiro / caixa físico',bank:'Conta bancária',digital:'Carteira digital'};
+  try {
+    const [accounts, sessions, transactions, entries] = await Promise.all([
+      erpLoad('cash_accounts'),
+      erpLoad('cash_sessions'),
+      erpLoad('cash_transactions'),
+      erpLoad('financial_entries')
+    ]);
+    const activeAccounts = accounts.filter(a=>a.is_active);
+    const fmtDate = value => value ? new Date(value).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}) : '—';
+    const signed = transactions.reduce((sum,t)=>sum+(t.direction==='in'?1:-1)*Number(t.amount||0),0);
+    const balances = new Map(accounts.map(a=>[a.id,Number(a.opening_balance||0)]));
+    for (const t of transactions) balances.set(t.account_id,(balances.get(t.account_id)||0)+(t.direction==='in'?1:-1)*Number(t.amount||0));
+    const currentSession = accountId => sessions.find(s=>s.account_id===accountId&&s.status==='open');
+    const sessionTotal = session => transactions.filter(t=>t.session_id===session.id).reduce((sum,t)=>sum+(t.direction==='in'?1:-1)*Number(t.amount||0),0);
+    const accountOptions = activeAccounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(accountTypeLabel[a.account_type]||a.account_type)+'</option>').join('');
+    const pending = entries.filter(e=>e.status==='pending'&&['income','expense'].includes(e.entry_type));
+    erpPageShell('Caixa','Contas da empresa, abertura e fechamento, entradas, saídas e recebimentos ligados ao Financeiro.',
+      '<div class="grid" id="cashSummary"></div>'+
+      '<div class="card"><div class="head"><div><b>Contas e caixas</b><div class="muted">Cadastre dinheiro, bancos e carteiras digitais da própria empresa.</div></div></div>'+
+      '<div class="grid"><div class="field"><label>Conta selecionada</label><select id="cashAccount">'+(accountOptions||'<option value="">Cadastre uma conta abaixo</option>')+'</select></div>'+
+      (!readOnly?'<form id="cashAccountForm" class="grid"><div class="field"><label>Nome da conta</label><input name="name" required maxlength="100" placeholder="Ex.: Caixa principal"></div><div class="field"><label>Tipo</label><select name="account_type"><option value="cash">Dinheiro / caixa físico</option><option value="bank">Conta bancária</option><option value="digital">Carteira digital</option></select></div><div class="field"><label>Banco / instituição (opcional)</label><input name="institution_name" placeholder="Ex.: Inter, PicPay"></div><div class="field"><label>Saldo inicial (R$)</label><input name="opening_balance" type="number" min="0" step="0.01" value="0" required></div><button type="submit">Cadastrar conta</button></form>':'')+'</div></div>'+
+      '<div class="card" id="cashSessionCard"></div>'+
+      (!readOnly?'<div class="card"><b>Registrar entrada ou saída</b><form id="cashTransactionForm"><div class="grid"><div class="field"><label>Movimento</label><select name="direction" id="cashDirection"><option value="in">Entrada</option><option value="out">Saída</option></select></div><div class="field"><label>Tipo</label><select name="transaction_type" id="cashType"><option value="receipt">Recebimento</option><option value="sale">Venda</option><option value="deposit">Depósito</option><option value="adjustment">Ajuste de entrada</option></select></div><div class="field"><label>Vincular conta a receber / pagar (opcional)</label><select name="financial_entry_id" id="cashFinancialEntry"><option value="">Movimento avulso</option>'+pending.map(e=>'<option value="'+esc(e.id)+'" data-direction="'+(e.entry_type==='income'?'in':'out')+'" data-amount="'+Number(e.amount)+'" data-description="'+esc(e.description)+'" data-type="'+(e.entry_type==='income'?'receipt':'expense')+'">'+esc(e.entry_type==='income'?'A receber':'A pagar')+' · '+esc(e.description)+' · '+money(e.amount)+'</option>').join('')+'</select></div><div class="field"><label>Valor (R$)</label><input name="amount" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Descrição</label><input name="description" required maxlength="240"></div><div class="field"><label>Forma de pagamento</label><select name="payment_method"><option value="cash">Dinheiro</option><option value="pix">Pix</option><option value="debit_card">Cartão de débito</option><option value="credit_card">Cartão de crédito</option><option value="bank_transfer">Transferência</option><option value="other">Outro</option></select></div></div><button id="cashSaveTransaction" type="submit">Registrar movimento</button></form><p class="muted">Ao vincular um lançamento pendente, o Caixa registra o movimento e o Financeiro marca o título como pago/recebido na mesma transação do banco.</p></div>':'')+
+      '<div class="card"><div class="head"><b>Movimentações recentes</b><span class="muted">'+transactions.length+' registro(s)</span></div><div id="cashTransactions"></div></div>');
+    const accountSelect=$('cashAccount');
+    if(accountSelect&&activeAccounts.length){
+      const preferred=activeAccounts[0].id;
+      accountSelect.value=preferred;
+    }
+    const renderSelected=()=>{
+      const account=accounts.find(a=>a.id===accountSelect?.value);
+      const summary=$('cashSummary'),sessionCard=$('cashSessionCard'),table=$('cashTransactions');
+      if(!account){summary.innerHTML='<div class="card empty">Cadastre uma conta para começar a usar o Caixa.</div>';sessionCard.innerHTML='<div class="empty">Nenhuma conta selecionada.</div>';table.innerHTML='';return}
+      const accountTx=transactions.filter(t=>t.account_id===account.id);
+      const balance=balances.get(account.id)||0;
+      const session=currentSession(account.id);
+      const expected=session?Number(session.opening_amount||0)+sessionTotal(session):0;
+      summary.innerHTML='<div class="card"><span class="muted">Saldo da conta</span><div class="metric">'+money(balance)+'</div></div><div class="card"><span class="muted">Entradas registradas</span><div class="metric">'+money(accountTx.filter(t=>t.direction==='in').reduce((n,t)=>n+Number(t.amount),0))+'</div></div><div class="card"><span class="muted">Saídas registradas</span><div class="metric">'+money(accountTx.filter(t=>t.direction==='out').reduce((n,t)=>n+Number(t.amount),0))+'</div></div><div class="card"><span class="muted">Sessão</span><div class="metric">'+(session?'Aberta':'Fechada')+'</div></div>';
+      sessionCard.innerHTML='<div class="head"><div><b>'+esc(account.name)+'</b><div class="muted">'+esc(accountTypeLabel[account.account_type]||account.account_type)+' · Saldo de abertura da conta: '+money(account.opening_balance)+'</div></div></div>'+
+        (session?'<div class="notice">Caixa aberto desde '+fmtDate(session.opened_at)+'. Valor de abertura: '+money(session.opening_amount)+'. Saldo esperado nesta sessão: <b>'+money(expected)+'</b>.</div>'+
+          (!readOnly?'<form id="cashCloseForm"><div class="field"><label>Valor contado no fechamento (R$)</label><input name="closing_amount" type="number" min="0" step="0.01" required value="'+expected.toFixed(2)+'"></div><div class="field"><label>Observação do fechamento</label><input name="notes" maxlength="500"></div><button type="submit" class="alt">Fechar caixa e conferir diferença</button></form>':'')
+        :(!readOnly?'<form id="cashOpenForm"><div class="field"><label>Valor inicial contado (R$)</label><input name="opening_amount" type="number" min="0" step="0.01" value="0" required></div><button type="submit">Abrir caixa</button></form>':'<div class="notice">Não há sessão de caixa aberta.</div>'));
+      const visible=accountTx.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+      table.innerHTML=visible.length?'<div class="tablewrap"><table><thead><tr><th>Data</th><th>Movimento</th><th>Descrição</th><th>Forma</th><th>Valor</th></tr></thead><tbody>'+visible.slice(0,100).map(t=>'<tr><td>'+fmtDate(t.created_at)+'</td><td>'+(t.direction==='in'?'Entrada':'Saída')+'</td><td>'+esc(t.description)+(t.financial_entry_id?' <small class="muted">· Financeiro vinculado</small>':'')+'</td><td>'+esc(ERP_LABELS[t.payment_method]||t.payment_method||'—')+'</td><td>'+(t.direction==='in'?'+':'−')+money(t.amount)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhuma movimentação nesta conta.</div>';
+      if(!readOnly){
+        $('cashOpenForm')?.addEventListener('submit',async e=>{e.preventDefault();const amount=Number(new FormData(e.target).get('opening_amount'));const button=e.submitter;button.disabled=true;try{await api('/rest/v1/cash_sessions',{method:'POST',body:{company_id:companyId,account_id:account.id,opened_by:sessionUserId(),opening_amount:amount,status:'open'}});await erpRenderCash()}catch(err){message($('view'),'Não foi possível abrir o caixa: '+err.message);button.disabled=false}});
+        $('cashCloseForm')?.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),counted=Number(f.get('closing_amount'));const button=e.submitter;button.disabled=true;try{await api('/rest/v1/cash_sessions?id=eq.'+session.id,{method:'PATCH',body:{status:'closed',closing_amount:counted,expected_amount:expected,closed_by:sessionUserId(),closed_at:new Date().toISOString(),notes:f.get('notes')||null}});const diff=counted-expected;message($('view'),'Caixa fechado. Diferença de conferência: '+money(diff)+'.');await erpRenderCash()}catch(err){message($('view'),'Não foi possível fechar o caixa: '+err.message);button.disabled=false}});
+      }
+    };
+    function sessionUserId(){return session?.user?.id||null}
+    accountSelect?.addEventListener('change',renderSelected);
+    renderSelected();
+    if(!readOnly){
+      $('cashAccountForm')?.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),button=e.submitter;button.disabled=true;try{await api('/rest/v1/cash_accounts',{method:'POST',body:{company_id:companyId,created_by:sessionUserId(),name:String(f.get('name')).trim(),account_type:f.get('account_type'),institution_name:f.get('institution_name')||null,opening_balance:Number(f.get('opening_balance')||0)}});await erpRenderCash()}catch(err){message($('view'),'Não foi possível cadastrar a conta: '+err.message);button.disabled=false}});
+      const direction=$('cashDirection'),type=$('cashType'),entrySelect=$('cashFinancialEntry'),amountInput=$('cashTransactionForm').elements.amount,descriptionInput=$('cashTransactionForm').elements.description;
+      const syncType=()=>{type.innerHTML=direction.value==='in'?'<option value="receipt">Recebimento</option><option value="sale">Venda</option><option value="deposit">Depósito</option><option value="adjustment">Ajuste de entrada</option>':'<option value="expense">Despesa</option><option value="withdrawal">Retirada</option><option value="transfer">Transferência</option><option value="adjustment">Ajuste de saída</option>'};
+      direction.addEventListener('change',syncType);
+      entrySelect.addEventListener('change',()=>{const option=entrySelect.selectedOptions[0];if(!option?.value)return;direction.value=option.dataset.direction;syncType();type.value=option.dataset.type;amountInput.value=Number(option.dataset.amount).toFixed(2);amountInput.readOnly=true;descriptionInput.value=option.dataset.description});
+      entrySelect.addEventListener('change',()=>{if(!entrySelect.value)amountInput.readOnly=false});
+      $('cashTransactionForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),activeSession=currentSession(accountSelect.value);if(!activeSession){message($('view'),'Abra o caixa desta conta antes de registrar movimentos.');return}const button=$('cashSaveTransaction');button.disabled=true;try{await api('/rest/v1/cash_transactions',{method:'POST',body:{company_id:companyId,account_id:accountSelect.value,session_id:activeSession.id,financial_entry_id:f.get('financial_entry_id')||null,direction:f.get('direction'),transaction_type:f.get('transaction_type'),amount:Number(f.get('amount')),description:String(f.get('description')).trim(),payment_method:f.get('payment_method'),created_by:sessionUserId()}});message($('view'),'Movimentação registrada no Caixa'+(f.get('financial_entry_id')?' e título atualizado no Financeiro.':'.'));await erpRenderCash()}catch(err){message($('view'),'Movimento não registrado: '+err.message);button.disabled=false}});
+    }
+  } catch(error) {
+    erpPageShell('Caixa','Contas, sessões e movimentações', '<div class="err">Não foi possível carregar o Caixa: '+esc(error.message)+'</div>');
+  }
+}
