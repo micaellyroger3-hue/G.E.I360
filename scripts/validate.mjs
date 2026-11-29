@@ -408,3 +408,6 @@ for (const policy of ['products_member_read','sales_member_read','sale_items_mem
 }
 
 assert.ok(modules.includes("if (page === 'sales') return geiModuleEnabled('pdv')") && modules.includes("erpRenderSales({readOnly:companyRole!=='employee'})"), 'Authorized PDV employees must have a writable sales screen');
+
+const pdvReceivableMigration = fs.readFileSync('supabase/migrations/20261129232857_cash_pdv_read_sale_receivables.sql', 'utf8').toLowerCase();
+assert.ok(pdvReceivableMigration.includes("entry_type = 'income'") && pdvReceivableMigration.includes("source_type = 'sale'") && pdvReceivableMigration.includes("private.is_company_module_enabled(company_id,'pdv')"), 'PDV employees may only read sales receivables through the cash module');
