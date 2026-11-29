@@ -2,11 +2,14 @@ name: Validate G.E.I360 changes
 
 on:
   pull_request:
-    branches: ["main"]
   push:
     branches:
       - "feat/**"
+      - "feature/**"
       - "integration/**"
+      - "fix/**"
+      - "chore/**"
+      - "docs/**"
       - "main"
   workflow_dispatch:
 
