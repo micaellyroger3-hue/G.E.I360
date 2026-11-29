@@ -382,3 +382,11 @@ for (const rpc of ['create_company','create_sale_cart','hr_claim_employee_accoun
   assert.ok(privateRpcMigration.includes('select private.' + rpc), 'Public RPC wrapper must call private implementation: ' + rpc);
 }
 assert.ok((privateRpcMigration.match(/security invoker/g) || []).length >= 6, 'All public RPC wrappers must be SECURITY INVOKER');
+
+const cashMigration = fs.readFileSync('supabase/migrations/20261129230000_cash_management.sql', 'utf8').toLowerCase();
+assert.ok(modules.includes('async function erpRenderCash(') && modules.includes("pdv: ['cash']"), 'Cash module must be implemented and mapped to the PDV catalog');
+assert.ok(modules.includes('cash_transactions') && modules.includes('cash_sessions') && modules.includes('financial_entry_id'), 'Cash module must use persisted accounts, sessions and linked financial entries');
+for (const object of ['create table if not exists public.cash_accounts','create table if not exists public.cash_sessions','create table if not exists public.cash_transactions','enable row level security','cash_mark_financial_entry_paid','cash_validate_transaction_session']) {
+  assert.ok(cashMigration.includes(object), 'Cash migration missing security or schema requirement: ' + object);
+}
+assert.ok(cashMigration.includes("private.is_company_module_enabled(company_id,'pdv')"), 'Cash tables must be protected by company PDV module access');
