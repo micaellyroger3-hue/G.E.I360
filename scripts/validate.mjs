@@ -322,7 +322,7 @@ assert.ok(hrMixedAnnexMigration.includes("'mixed'"), 'Mixed Simples annex databa
 const hrCompRestMigration = fs.readFileSync('supabase/migrations/20261119165726_hr_link_compensatory_rest_to_workday.sql', 'utf8');
 assert.ok(hrCompRestMigration.includes('compensation_for_date') && hrTimeCompliance.includes('x.compensation_for_date===d.day'), 'Compensatory rest must be linked to the exact worked day');
 assert.ok(hrTimeCompliance.includes('transitionDailyCap') && hrTimeCompliance.includes('defaultDailyLimit') && hrTimeCompliance.includes('d.planned>0?d.planned:720'), 'Legal daily work limits must account for 12x36 and the 5x2 transition');
-assert.ok(worker.includes('modules.js?v=20261130-pdv-touch-01') && worker.includes('gei360-shell-v49'), 'Service worker cache must match dynamic module release');
+assert.ok(worker.includes('modules.js?v=20261130-pdv-atomic-02') && worker.includes('gei360-shell-v49'), 'Service worker cache must match dynamic module release');
 
 assert.ok(modules.includes('invite-company-member') && modules.includes('data-employee-invite'), 'Employee invitation UI missing');
 assert.ok(inviteFunction.includes('auth.admin.inviteUserByEmail') && inviteFunction.includes('company_members'), 'Secure employee invitation function missing');
