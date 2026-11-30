@@ -403,5 +403,5 @@ assert.ok(atomicCheckoutSql.includes('sales_company_checkout_key_uidx') && atomi
 assert.ok(atomicCheckoutSql.includes('cash_transactions') && atomicCheckoutSql.includes('financial_entries'), 'Atomic checkout must link cash and finance in the database transaction');
 assert.ok(atomicCheckoutSql.includes("p_payment_method = 'cash'") && atomicCheckoutSql.includes('p_cash_received < v_total'), 'Atomic checkout must validate cash tender server-side');
 
-const paymentMethodSyncSql = fs.readFileSync('supabase/migrations/20261130173500_pdv_payment_method_sync.sql', 'utf8');
+const paymentMethodSyncSql = fs.readFileSync('supabase/migrations/20261130173104_pdv_payment_method_sync.sql', 'utf8');
 assert.ok(paymentMethodSyncSql.includes('set payment_method = v_payment_label') && paymentMethodSyncSql.includes("status = 'pending'"), 'PDV must persist the selected payment method before cash settlement');
