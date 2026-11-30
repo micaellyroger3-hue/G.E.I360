@@ -159,6 +159,7 @@ create or replace function public.create_sale_cart_checkout(
   p_cash_received numeric
 ) returns jsonb
 language sql
+security invoker
 set search_path = ''
 as $$
   select private.create_sale_cart_checkout(
