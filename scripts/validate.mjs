@@ -398,7 +398,7 @@ assert.ok((privateRpcMigration.match(/security invoker/g) || []).length >= 6, 'A
 assert.ok(modules.includes("create_sale_cart_checkout"), 'PDV must use the atomic checkout RPC when enabled');
 assert.ok(modules.includes('form.dataset.checkoutKey') && modules.includes('crypto.randomUUID()'), 'PDV checkout must reuse an idempotency key after network failures');
 assert.ok(worker.includes('gei360-shell-v49') && html.includes('modules.js?v=20261130-pdv-atomic-02'), 'Atomic checkout assets must invalidate the PWA cache');
-const atomicCheckoutSql = fs.readFileSync('supabase/migrations/20261130190000_pdv_atomic_checkout.sql', 'utf8');
+const atomicCheckoutSql = fs.readFileSync('supabase/migrations/20261130172915_pdv_atomic_checkout.sql', 'utf8');
 assert.ok(atomicCheckoutSql.includes('sales_company_checkout_key_uidx') && atomicCheckoutSql.includes('private.create_sale_cart_checkout'), 'Atomic checkout migration and idempotency index missing');
 assert.ok(atomicCheckoutSql.includes('cash_transactions') && atomicCheckoutSql.includes('financial_entries'), 'Atomic checkout must link cash and finance in the database transaction');
 assert.ok(atomicCheckoutSql.includes("p_payment_method = 'cash'") && atomicCheckoutSql.includes('p_cash_received < v_total'), 'Atomic checkout must validate cash tender server-side');
