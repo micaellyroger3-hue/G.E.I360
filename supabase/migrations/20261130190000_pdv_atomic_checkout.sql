@@ -38,8 +38,22 @@ begin
   if p_checkout_key is null then
     raise exception 'Identificador do checkout ausente. Atualize a tela e tente novamente.';
   end if;
-  if p_payment_method not in ('cash','pix','debit','credit','transfer','other') then
+  if p_payment_method is null or p_payment_method not in ('cash','pix','debit','credit','transfer','other') then
     raise exception 'Forma de pagamento inválida.';
+  end if;
+  if not public.has_company_role(
+    p_company_id,
+    case when private.is_company_module_enabled(p_company_id,'pdv')
+      then array['owner','admin','manager','employee']::text[]
+      else array['owner','admin','manager']::text[]
+    end
+  ) then
+    raise exception 'Você não tem permissão para consultar ou concluir este checkout.';
+  end if;
+  if not private.is_company_module_enabled(p_company_id,'vendas')
+     or not private.is_company_module_enabled(p_company_id,'produtos_servicos')
+     or not private.is_company_module_enabled(p_company_id,'estoque') then
+    raise exception 'Os módulos Vendas, Produtos e Serviços e Estoque precisam estar habilitados.';
   end if;
 
   select id, sale_number, total
