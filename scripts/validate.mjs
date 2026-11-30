@@ -282,6 +282,18 @@ assert.ok(html.includes('data-page="sector"'), 'Sector operations navigation mis
 assert.ok(profiles.includes("'Produção e fichas de preparo (registro manual)':'sector'") && profiles.includes("'Controle manual de validade e perdas':'sector'"), 'Implemented sector profile shortcuts must open operational area');
 assert.ok(modules.includes('sectorOpsSearch') && modules.includes('sectorOpsExport') && modules.includes('Exportar CSV'), 'Sector history search and CSV export missing');
 
+// Regressões do PDV touchscreen e ciclo da venda.
+for (const feature of [
+  'pdv-product-grid','pdv-product-tile','saleCategoryFilter','saleProductSearch',
+  'data-pdv-product','data-qty-up','data-qty-down','saleCashChangeField',
+  'saleChangeValue','create_sale_cart','cash_transactions','data-share-sale',
+  'wa.me/?text=','productPhoto','scanBarcode'
+]) assert.ok(modules.includes(feature), 'PDV missing feature: ' + feature);
+assert.ok(modules.includes('Quantidade máxima disponível no estoque'), 'PDV quantity controls must respect available stock');
+assert.ok(modules.includes('O valor recebido em dinheiro precisa cobrir o total da venda'), 'Cash payment must validate amount received before finalizing');
+assert.ok(modules.includes('Nenhum caixa aberto') && modules.includes('Abra um caixa em Financeiro'), 'PDV must require an open cash session when cash control is enabled');
+assert.ok(modules.includes('estoque baixado e recebimento lançado no caixa e no Financeiro'), 'PDV must confirm stock, cash and finance integration');
+
 console.log('G.E.I360 validation passed: JavaScript, navigation, PWA, intelligence insights, AI/fiscal plans, privacy checks, migrations and transactional RPCs.');
 
 
