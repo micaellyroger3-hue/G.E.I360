@@ -106,3 +106,26 @@
  #saleForm.pdv-workspace>.grid:first-child>.field:has(#saleProductGrid){grid-column:1}
  #saleProductGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Catálogo Touch: filtros rápidos derivados dos dados da empresa */
+.pdv-quick-filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.pdv-quick-filters button{min-height:40px;padding:8px 14px;border:1px solid #dce3eb;border-radius:999px;background:#fff;color:#465365;font-size:12px;font-weight:750;cursor:pointer}
+.pdv-quick-filters button[aria-pressed="true"]{background:#172033;border-color:#172033;color:#fff}
+.pdv-quick-filters button:focus-visible,#saleProductGrid button:focus-visible{outline:3px solid #e7a5aa;outline-offset:2px}
+#saleProductGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+#saleProductGrid .pdv-product-tile{min-height:190px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:7px;padding:12px;text-align:left}
+#saleProductGrid .pdv-product-tile .pdv-product-meta{font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:#7a8494;font-weight:750}
+#saleProductGrid .pdv-product-tile .pdv-add-hint{display:block;margin-top:auto;padding:8px 10px;text-align:center;border-radius:9px;background:#edf8f4;color:#11765c;font-size:11px;font-weight:800}
+#saleForm #saleCart{box-shadow:0 5px 18px #1822300a}
+#saleForm #saleCart .pdv-quantity-control button{min-width:34px;min-height:34px;border-radius:9px;font-size:17px}
+@media(max-width:979px){
+ .pdv-quick-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pdv-quick-filters button{padding:8px 5px;font-size:11px}
+ #saleProductGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #saleProductGrid .pdv-product-tile{min-height:175px;padding:9px}
+}
+@media(max-width:380px){
+ .pdv-quick-filters button{font-size:10px}
+ #saleProductGrid .pdv-product-tile{min-height:160px}
+}
