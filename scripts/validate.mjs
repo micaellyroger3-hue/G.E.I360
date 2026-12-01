@@ -405,3 +405,7 @@ assert.ok(atomicCheckoutSql.includes("p_payment_method = 'cash'") && atomicCheck
 
 const paymentMethodSyncSql = fs.readFileSync('supabase/migrations/20261130173104_pdv_payment_method_sync.sql', 'utf8');
 assert.ok(paymentMethodSyncSql.includes('set payment_method = v_payment_label') && paymentMethodSyncSql.includes("status = 'pending'"), 'PDV must persist the selected payment method before cash settlement');
+
+assert.ok(modules.includes('class="pdv-workspace"'), 'Premium PDV workspace class missing');
+assert.ok(modules.includes('pdv-add-hint') && modules.includes('pdv-product-meta'), 'Enhanced visual product cards missing');
+assert.ok(html.includes('.pdv-workspace') && html.includes('.pdv-add-hint'), 'Premium responsive PDV styles missing');
