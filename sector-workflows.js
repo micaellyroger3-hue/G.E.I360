@@ -58,12 +58,12 @@
     const readOnly=!!options.readOnly;
     try {
       const profile=await api('/rest/v1/company_business_profiles?select=business_type&company_id=eq.'+encodeURIComponent(companyId)+'&limit=1');
-      const type=profile?.[0]?.business_type||'other';
+      const type=options.forceType||profile?.[0]?.business_type||'other';
       const cfg=flows[type]||flows.other;
       const records=await api('/rest/v1/gei_records?select=id,record_type,payload,created_at&company_id=eq.'+encodeURIComponent(companyId)+'&module_code=eq.sector_ops&order=created_at.desc&limit=200');
       const optionsHtml=cfg.types.map((t,i)=>'<option value="'+i+'">'+esc(t.label)+'</option>').join('');
       erpPageShell(cfg.title,cfg.desc,
-        '<section class="card"><div class="head"><div><b>'+esc(cfg.title)+'</b><p class="muted">'+esc(cfg.desc)+'</p></div><span class="gei-panel-tag">'+esc(type.toUpperCase())+'</span></div>'+
+        '<section class="card"><div class="head"><div><b>'+esc(cfg.title)+'</b><p class="muted">'+esc(cfg.desc)+'</p></div><span class="gei-panel-tag">'+esc(type.toUpperCase())+'</span></div>'+(readOnly?'':'<div class="field"><label>Ramo / operação</label><select id="geiFlowBranch">'+Object.entries(flows).map(([k,v])=>'<option value="'+k+'" '+(k===type?'selected':'')+'>'+esc(v.title.replace(/^Operação · /,''))+'</option>').join('')+'</select></div>')+
         (readOnly?'<div class="notice">Acesso de consulta. Peça ao administrador para registrar operações.</div>':
         '<form id="geiFlowForm"><div class="field"><label>O que deseja registrar?</label><select id="geiFlowType">'+optionsHtml+'</select></div><div id="geiFlowFields" class="grid"></div><button id="geiFlowSave">Salvar registro</button></form>')+
         '</section><section class="card"><div class="head"><div><b>Histórico operacional</b><p class="muted">Registros desta empresa, mais recentes primeiro.</p></div><span class="gei-count">'+records.length+'</span></div><input id="geiFlowSearch" class="search" placeholder="Pesquisar registros..."><div id="geiFlowHistory"></div></section>'+
