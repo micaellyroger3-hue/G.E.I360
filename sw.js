@@ -1,10 +1,10 @@
-const CACHE_NAME = 'gei360-shell-v52';
+const CACHE_NAME = 'gei360-shell-v53';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
-  './modules.js?v=20261201-pdv-hybrid-02',
+  './modules.js?v=20261201-pdv-single-finalize-03',
   './pdv-mobile.css?v=20261201-mobile-readable-03',
   './hr.js?v=20261119-07',
   './hr-time.js?v=20261123-01',
