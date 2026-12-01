@@ -414,3 +414,14 @@ assert.ok(modules.includes('pdv-add-hint') && modules.includes('pdv-product-meta
 assert.ok(modules.includes('data-pdv-filter') && modules.includes("pdvFilter==='best'") && modules.includes("pdvFilter==='low'"), 'PDV must expose intelligent best-seller and low-stock quick filters');
 assert.ok(modules.includes('pdvTopProductIds') && modules.includes('pdvLowStockIds'), 'PDV quick filters must derive from company sales and stock data');
 assert.ok(html.includes('.pdv-workspace') && html.includes('.pdv-add-hint'), 'Premium responsive PDV styles missing');
+
+const bundleSql = fs.readFileSync('supabase/migrations/20261201150400_product_bundles_and_component_stock.sql', 'utf8');
+const bundleIndexesSql = fs.readFileSync('supabase/migrations/20261201150500_product_bundle_fk_indexes.sql', 'utf8');
+assert.ok(bundleSql.includes('product_bundle_items') && bundleSql.includes('enable row level security'), 'Combo components must use a protected company-scoped table');
+assert.ok(bundleSql.includes('add column if not exists is_bundle') && bundleSql.includes('validate_product_bundle_flag'), 'Combo product type must be explicit and guarded');
+assert.ok(bundleSql.includes('private.validate_product_bundle_item') && bundleSql.includes('not be used as component'), 'Nested combos must be rejected');
+assert.ok(bundleSql.includes('sum(quantity)') && bundleSql.includes('stock_movements'), 'Combo checkout must aggregate and deduct component stock');
+assert.ok(bundleIndexesSql.includes('product_bundle_items_parent_product_idx') && bundleIndexesSql.includes('product_bundle_items_component_product_idx') && bundleIndexesSql.includes('product_bundle_items_created_by_idx'), 'Combo foreign keys must be indexed');
+assert.ok(modules.includes('gei-bundle-manager') && modules.includes('bundleAvailable') && modules.includes('product_bundle_items'), 'Product screen and POS must manage and calculate combo components');
+assert.ok(modules.includes("item.quantity+1<=bundleAvailable(product)") && modules.includes("!p.is_bundle&&Number(p.stock_quantity"), 'Cart quantity controls and stock alerts must use physical component stock');
+assert.equal((modules.match(/if\\(page==='categories'&&!options.readOnly\\)/g) || []).length, 1, 'Category preset panel must not be duplicated');
