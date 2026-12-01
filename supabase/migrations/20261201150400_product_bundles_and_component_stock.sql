@@ -2,6 +2,8 @@
 -- Migração aditiva: não altera produtos existentes nem seus saldos.
 begin;
 
+alter table public.products add column if not exists is_bundle boolean not null default false;
+
 create table if not exists public.product_bundle_items (
   id uuid primary key default gen_random_uuid(),
   company_id uuid not null references public.companies(id) on delete cascade,
@@ -54,10 +56,12 @@ declare
   v_component_company uuid;
   v_parent_active boolean;
   v_component_active boolean;
+  v_parent_is_bundle boolean;
+  v_component_is_bundle boolean;
 begin
-  select company_id,active into v_parent_company,v_parent_active
+  select company_id,active,is_bundle into v_parent_company,v_parent_active,v_parent_is_bundle
   from public.products where id=new.parent_product_id;
-  select company_id,active into v_component_company,v_component_active
+  select company_id,active,is_bundle into v_component_company,v_component_active,v_component_is_bundle
   from public.products where id=new.component_product_id;
 
   if v_parent_company is null or v_component_company is null
@@ -66,6 +70,9 @@ begin
   end if;
   if not coalesce(v_parent_active,false) or not coalesce(v_component_active,false) then
     raise exception 'O combo e seus componentes precisam estar ativos.';
+  end if;
+  if not coalesce(v_parent_is_bundle,false) or coalesce(v_component_is_bundle,false) then
+    raise exception 'Marque o produto principal como combo e use produtos comuns como componentes.';
   end if;
   if exists (
     select 1 from public.product_bundle_items b
@@ -205,16 +212,11 @@ begin
       raise exception 'Produto não encontrado ou inativo nesta empresa.';
     end if;
 
-    if exists (
+    if v_product.is_bundle and not exists (
       select 1 from public.product_bundle_items b
       where b.company_id=p_company_id and b.parent_product_id=v_product_id
     ) then
-      if not exists (
-        select 1 from public.product_bundle_items b
-        where b.company_id=p_company_id and b.parent_product_id=v_product_id
-      ) then
-        raise exception 'A composição do combo está vazia.';
-      end if;
+      raise exception 'Este combo ainda não possui componentes cadastrados.';
     end if;
 
     v_subtotal := v_subtotal + round(v_quantity*v_product.sale_price,2);
@@ -231,10 +233,8 @@ begin
     required_stock as (
       select c.product_id,c.quantity
       from cart c
-      where not exists (
-        select 1 from public.product_bundle_items b
-        where b.company_id=p_company_id and b.parent_product_id=c.product_id
-      )
+      join public.products p on p.id=c.product_id and p.company_id=p_company_id
+      where p.is_bundle=false
       union all
       select b.component_product_id,c.quantity*b.quantity
       from cart c
@@ -287,10 +287,7 @@ begin
       p_company_id,v_sale.id,v_product.id,v_product.name,v_quantity,v_product.sale_price,v_user
     );
 
-    if exists (
-      select 1 from public.product_bundle_items b
-      where b.company_id=p_company_id and b.parent_product_id=v_product_id
-    ) then
+    if v_product.is_bundle then
       for v_required in
         select b.component_product_id,b.quantity
         from public.product_bundle_items b
