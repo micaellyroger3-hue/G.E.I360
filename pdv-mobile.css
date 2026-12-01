@@ -129,3 +129,54 @@
  .pdv-quick-filters button{font-size:10px}
  #saleProductGrid .pdv-product-tile{min-height:160px}
 }
+
+
+/* Ajustes finais de legibilidade e ergonomia do PDV em smartphones */
+@media(max-width:800px){
+  #app.shell{grid-template-columns:minmax(0,1fr);width:100%;min-width:0}
+  #app .main,#app .content,#app #view{width:100%;min-width:0;max-width:none}
+  #app .content{padding:12px}
+  #app .side{width:100%;min-width:0;padding:10px 8px}
+  #app .side .brand{font-size:21px}
+  #app .nav{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:2px 0 7px;max-width:100%;-webkit-overflow-scrolling:touch}
+  #app .nav button{flex:0 0 auto;min-height:40px;padding:9px 12px;font-size:12px;white-space:nowrap}
+  #app .top{min-height:48px;padding:10px 12px}
+  #app .head h1{font-size:22px}
+  #app .head .muted{display:block;font-size:12px;line-height:1.45}
+  #view .card,#view .pdv-intelligence,#view #salesTable{width:100%;max-width:none}
+}
+@media(max-width:600px){
+  #app .content{padding:10px}
+  #view .head{margin-bottom:12px}
+  #view .head h1{font-size:21px}
+  .pdv-intelligence{padding:14px;gap:10px}
+  .pdv-intelligence-head h3{font-size:18px}
+  .pdv-insight-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .pdv-insight-card{padding:11px;min-height:88px}
+  .pdv-insight-card strong{font-size:23px}
+  .pdv-insight-card span{font-size:11px}
+  .pdv-intelligence-lists{gap:8px}
+  .pdv-intelligence-list{padding:12px}
+  #saleForm.pdv-workspace{gap:10px}
+  #saleForm.pdv-workspace>.grid:first-child{gap:9px}
+  #saleForm.pdv-workspace>.grid:first-child>.field{margin:5px 0}
+  #saleForm.pdv-workspace>.grid:first-child>.field:has(#saleProductGrid){padding:12px}
+  #saleProductSearch{font-size:16px;min-height:48px}
+  #saleCategoryFilter{font-size:14px;min-height:44px}
+  #saleProductGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #saleProductGrid .pdv-product-tile{min-height:185px;padding:10px;gap:6px}
+  #saleProductGrid .pdv-product-image{height:90px}
+  #saleProductGrid .pdv-product-tile b{font-size:13px;line-height:1.25}
+  #saleProductGrid .pdv-product-tile strong{font-size:17px}
+  #saleProductGrid .pdv-product-tile small{font-size:11px}
+  .pdv-quick-filters{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .pdv-quick-filters button{min-height:42px;padding:8px 4px;font-size:11px}
+  #saleForm .field label{font-size:12px}
+  #saleForm .field input,#saleForm .field select{min-height:46px;font-size:16px}
+  #saleForm #addSaleItem,#saleForm #finishSale{min-height:52px;font-size:14px}
+  #saleForm #saleCart{min-height:110px}
+  #saleForm #saleCart .empty{padding:18px 10px;font-size:12px}
+  #saleForm #saleTotals{position:static;padding:14px;font-size:14px}
+  #salesTable{overflow-x:auto}
+  #salesTable table{min-width:560px}
+}
