@@ -54,3 +54,55 @@
   #saleForm #saleCart table { min-width:420px; }
   #saleForm #finishSale { bottom:6px; }
 }
+
+
+/* Híbrido Premium + Inteligência + Touch — G.E.I360 */
+.pdv-intelligence{margin:0 0 18px;padding:22px;border:1px solid #e3e8ef;border-radius:20px;background:linear-gradient(145deg,#fff 0%,#f6f8fb 100%);color:#172033}
+.pdv-intelligence-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+.pdv-eyebrow{font-size:10px;letter-spacing:.14em;font-weight:850;color:#b42332}
+.pdv-intelligence-head h3{margin:5px 0 4px;font-size:21px;font-weight:800;color:#172033}
+.pdv-intelligence-head p{margin:0;color:#687386;font-size:12px}
+.pdv-live-dot{border:1px solid #cfe8de;background:#eff9f5;color:#14765d;border-radius:99px;padding:7px 11px;font-size:10px;font-weight:750;white-space:nowrap}
+.pdv-insight-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pdv-insight-card{padding:14px;border:1px solid #e6ebf1;border-radius:14px;background:#fff;display:flex;flex-direction:column;gap:5px;min-width:0}
+.pdv-insight-card span,.pdv-insight-card small{font-size:11px;color:#687386}
+.pdv-insight-card strong{font-size:25px;line-height:1.1;color:#172033;font-weight:850}
+.pdv-insight-card.is-alert{border-color:#f0d3b2;background:#fffaf4}
+.pdv-insight-card.is-alert strong{color:#b45309}
+.pdv-intelligence-lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.pdv-intelligence-list{padding:14px;border:1px solid #e6ebf1;border-radius:14px;background:#fff;min-width:0}
+.pdv-intelligence-list h4{font-size:12px;margin:0 0 10px;color:#344054}
+.pdv-intelligence-list p{font-size:11px;line-height:1.5;color:#8791a1;margin:0}
+.pdv-intelligence-list ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.pdv-intelligence-list li{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#586477}
+.pdv-intelligence-list li b{color:#172033;white-space:nowrap}
+.pdv-intelligence-list.is-alert{border-color:#f0d3b2}
+#saleForm.pdv-workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:14px;align-items:start}
+#saleForm.pdv-workspace>.grid:first-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#saleForm.pdv-workspace>.grid:first-child>.field:has(#saleProductGrid){grid-column:span 3;padding:16px;border:1px solid #e4e9f0;border-radius:16px;background:#f8fafc}
+#saleForm.pdv-workspace>#addSaleItem{grid-column:1;align-self:start;min-height:48px}
+#saleForm.pdv-workspace>#saleCart{grid-column:2;grid-row:2/4;margin:0!important;min-height:190px;border:1px solid #e1e7ee;border-radius:16px;background:#fff;overflow:auto}
+#saleForm.pdv-workspace>.grid:nth-of-type(2){grid-column:1;display:grid;grid-template-columns:1fr;gap:10px;margin:0!important}
+#saleForm.pdv-workspace>#saleTotals{grid-column:1/-1;padding:17px;border-radius:15px;font-size:15px;font-weight:800}
+#saleForm.pdv-workspace>#finishSale{grid-column:1/-1;min-height:56px;border-radius:14px;font-size:15px;font-weight:850}
+#saleProductGrid .pdv-product-tile{border-radius:15px;border:1px solid #e2e8f0;background:#fff;box-shadow:0 3px 12px #1822300a;transition:transform .15s,border-color .15s}
+#saleProductGrid .pdv-product-tile:hover{transform:translateY(-2px);border-color:#b42332}
+#saleProductGrid .pdv-product-image{border-radius:11px;background:#f0f3f7}
+#saleProductGrid .pdv-product-tile strong{color:#b42332}
+#saleForm #finishSale{background:#147a62}
+@media(max-width:979px){
+ .pdv-intelligence{padding:15px;border-radius:16px}
+ .pdv-intelligence-head h3{font-size:18px}
+ .pdv-insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pdv-intelligence-lists{grid-template-columns:1fr}
+ #saleForm.pdv-workspace{display:flex;flex-direction:column;gap:12px}
+ #saleForm.pdv-workspace>.grid:first-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ #saleForm.pdv-workspace>.grid:first-child>.field:has(#saleProductGrid){grid-column:1/-1}
+ #saleForm.pdv-workspace>#saleCart,#saleForm.pdv-workspace>#addSaleItem,#saleForm.pdv-workspace>.grid:nth-of-type(2),#saleForm.pdv-workspace>#saleTotals,#saleForm.pdv-workspace>#finishSale{width:100%;grid-column:auto;grid-row:auto}
+}
+@media(max-width:560px){
+ .pdv-intelligence-head{flex-direction:column;gap:9px}
+ #saleForm.pdv-workspace>.grid:first-child{grid-template-columns:1fr}
+ #saleForm.pdv-workspace>.grid:first-child>.field:has(#saleProductGrid){grid-column:1}
+ #saleProductGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
