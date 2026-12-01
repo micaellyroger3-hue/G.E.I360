@@ -27,7 +27,7 @@ for (const feature of [
   'erpRenderReports','erpUploadDocument','create_sale_cart','receive_purchase_cart','Inteligência de gestão','overdueTotal'
 ]) assert.ok(modules.includes(feature) || html.includes(feature), 'Missing feature: ' + feature);
 assert.ok(modules.includes('company_bank_accounts') && modules.includes('bankAccountForm') && modules.includes('Dados bancários salvos com segurança'), 'Protected bank account registry missing');
-const bankMigration = fs.readFileSync('supabase/migrations/20261201190600_company_bank_accounts.sql', 'utf8');
+const bankMigration = fs.readFileSync('supabase/migrations/20261201221612_company_bank_accounts.sql', 'utf8');
 assert.ok(bankMigration.toLowerCase().includes('enable row level security') && bankMigration.includes("ARRAY['owner','admin']") && bankMigration.includes('company_bank_accounts_one_primary_idx'), 'Bank account migration must enforce company-scoped owner/admin access and a single primary account');
 assert.ok(modules.includes('erpSaleLocalDate') && modules.includes('erpSaleMonthKey') && modules.includes('erpEffectiveDueDate'), 'Brazilian local date handling missing');
 assert.ok(html.includes('PDV Premium — layout de operação em duas áreas') && html.includes('#saleForm #saleCart'), 'Premium two-area PDV layout missing');
