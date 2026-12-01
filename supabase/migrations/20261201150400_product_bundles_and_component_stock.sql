@@ -100,6 +100,36 @@ create trigger gei360_validate_bundle_item
 before insert or update on public.product_bundle_items
 for each row execute function private.validate_product_bundle_item();
 
+create or replace function private.validate_product_bundle_flag()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+  if new.is_bundle is distinct from old.is_bundle then
+    if not new.is_bundle and exists (
+      select 1 from public.product_bundle_items b
+      where b.company_id=new.company_id and b.parent_product_id=new.id
+    ) then
+      raise exception 'Remova os componentes da composição antes de transformar este combo em produto comum.';
+    end if;
+    if new.is_bundle and exists (
+      select 1 from public.product_bundle_items b
+      where b.company_id=new.company_id and b.component_product_id=new.id
+    ) then
+      raise exception 'Um produto que compõe outro combo não pode ser convertido em combo.';
+    end if;
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function private.validate_product_bundle_flag() from public,anon,authenticated;
+drop trigger if exists gei360_validate_product_bundle_flag on public.products;
+create trigger gei360_validate_product_bundle_flag
+before update of is_bundle on public.products
+for each row execute function private.validate_product_bundle_flag();
+
 create or replace function private.create_sale_cart(
   p_company_id uuid,
   p_customer_id uuid,
