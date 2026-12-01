@@ -281,3 +281,14 @@ body{width:100%;min-width:320px;overflow-x:hidden}
     #app .content{padding-bottom:max(24px,env(safe-area-inset-bottom))}
   }
 }
+
+
+/* Navegação por setores/categorias no catálogo do PDV */
+.pdv-category-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;margin:12px 0}
+.pdv-category-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-height:86px;padding:12px;border:1px solid #dfe7ee;border-radius:12px;background:#fff;color:#263445;text-align:left;cursor:pointer}
+.pdv-category-tile:hover{border-color:#159879;background:#f5fbf9}
+.pdv-category-tile.is-active{border:2px solid #159879;background:#eaf8f3;box-shadow:0 0 0 2px rgba(21,152,121,.08)}
+.pdv-category-symbol{font-size:19px;line-height:1.2}
+.pdv-category-tile b{font-size:13px;line-height:1.2}
+.pdv-category-tile small{font-size:11px;color:#687889}
+@media(max-width:800px){.pdv-category-tiles{display:flex;overflow-x:auto;gap:8px;padding:2px 1px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.pdv-category-tile{flex:0 0 132px;min-height:82px;scroll-snap-align:start;padding:10px}.pdv-category-tile b{font-size:13px}}
