@@ -180,3 +180,115 @@
   #salesTable{overflow-x:auto}
   #salesTable table{min-width:560px}
 }
+
+
+/* G.E.I360 — experiência adaptável para computador, tablet e celular */
+html{width:100%;min-width:320px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;min-width:320px;overflow-x:hidden}
+#app.shell{width:100%;min-width:0;min-height:100vh;grid-template-columns:clamp(205px,19vw,260px) minmax(0,1fr)}
+#app .side{position:sticky;top:0;height:100vh;height:100dvh;min-width:0;overflow-y:auto;overscroll-behavior:contain}
+#app .main{min-width:0;width:100%}
+#app .content{width:100%;max-width:1600px;margin:0 auto;padding:clamp(16px,2vw,30px);min-width:0}
+#app #view{width:100%;min-width:0}
+#app .top{min-width:0;flex-wrap:wrap}
+#app .top>span{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+#app .nav button{min-width:0;line-height:1.25}
+#app .head{min-width:0;flex-wrap:wrap}
+#app .head>div{min-width:0}
+#app .head h1{line-height:1.2;overflow-wrap:anywhere}
+#app .grid{min-width:0}
+#app .card,#app .tablewrap,#app .field,#app form{min-width:0}
+#app .field input,#app .field select,#app .field textarea,
+#app input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+#app select,#app textarea{max-width:100%;min-width:0}
+#app button{touch-action:manipulation}
+#app .toolbar,#app .actions{min-width:0;flex-wrap:wrap}
+#app .tablewrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#app .tablewrap table{width:100%}
+#app .modalbg{padding:clamp(10px,3vw,24px)}
+#app .modal{width:min(620px,100%);max-height:min(90vh,900px);max-height:min(90dvh,900px);overflow:auto}
+#app .field input,#app .field select,#app .field textarea{min-height:42px}
+#app .card{overflow-wrap:anywhere}
+
+/* Tablets: menu lateral mais estreito e conteúdo em colunas equilibradas */
+@media (min-width:801px) and (max-width:1100px){
+  #app.shell{grid-template-columns:190px minmax(0,1fr)}
+  #app .side{padding:14px 9px}
+  #app .nav button{padding:9px 10px;font-size:12px}
+  #app .content{padding:17px}
+  #app .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app .gei-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app .gei-dashboard-grid{grid-template-columns:1fr}
+  #app .tablewrap table{min-width:620px}
+}
+
+/* Celulares: navegação por toque, leitura confortável e formulários verticais */
+@media (max-width:800px){
+  #app.shell{display:flex;flex-direction:column;width:100%;min-width:0;min-height:100vh}
+  #app .side{position:relative;top:auto;height:auto;max-height:none;width:100%;padding:10px 12px 8px;overflow:visible}
+  #app .side .brand{font-size:21px;padding:2px 4px 9px}
+  #app .company{display:block;margin:0 0 8px;padding:7px 9px;font-size:11px}
+  #app .nav{display:flex;flex-wrap:nowrap;gap:7px;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 1px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  #app .nav button{flex:0 0 auto;width:auto;min-height:42px;padding:10px 13px;font-size:13px;white-space:nowrap;border-radius:10px}
+  #app .main{width:100%;min-width:0}
+  #app .top{position:relative;z-index:2;width:100%;padding:10px 13px;min-height:48px;gap:8px}
+  #app .top>b{font-size:14px}
+  #app .top small{font-size:11px}
+  #app .content{width:100%;max-width:none;padding:13px 12px 24px}
+  #app .head{display:flex;align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:13px}
+  #app .head h1{font-size:22px}
+  #app .head .muted{font-size:12px;line-height:1.45}
+  #app .grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  #app .card{padding:14px;border-radius:12px;margin-bottom:11px}
+  #app .field{gap:6px;margin:10px 0}
+  #app .field label{font-size:13px}
+  #app .field input,#app .field select,#app .field textarea,
+  #app input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+  #app select,#app textarea{width:100%;min-height:46px;font-size:16px;padding:11px 12px}
+  #app button{min-height:42px;font-size:13px}
+  #app .toolbar{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  #app .toolbar>*{width:100%;min-width:0}
+  #app .actions{gap:7px}
+  #app .actions button{flex:1 1 auto}
+  #app .tablewrap{border-radius:10px}
+  #app .tablewrap table{min-width:620px}
+  #app .modalbg{align-items:flex-end;padding:0}
+  #app .modal{width:100%;max-width:none;max-height:92vh;max-height:92dvh;border-radius:18px 18px 0 0;padding:17px 14px calc(18px + env(safe-area-inset-bottom))}
+  #app .modal .head{flex-direction:row;align-items:center}
+  #app .gei-welcome{padding:17px}
+  #app .gei-welcome h2{font-size:21px}
+  #app .gei-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #app .gei-dashboard-grid{grid-template-columns:minmax(0,1fr)}
+  #app .gei-panel{padding:13px}
+}
+
+/* Celulares estreitos: evita cartões e botões comprimidos */
+@media (max-width:380px){
+  #app .content{padding:10px 9px 20px}
+  #app .side{padding-left:9px;padding-right:9px}
+  #app .nav button{padding:9px 11px;font-size:12px}
+  #app .head h1{font-size:20px}
+  #app .card{padding:12px}
+  #app .gei-kpi{padding:11px}
+  #app .gei-kpi strong{font-size:18px}
+  #app .gei-kpis{gap:7px}
+}
+
+/* Respeita áreas seguras em aparelhos com recorte de tela */
+@supports(padding:max(0px)){
+  @media(max-width:800px){
+    #app .side{padding-top:max(10px,env(safe-area-inset-top))}
+    #app .content{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+  }
+}
+
+
+/* Navegação por setores/categorias no catálogo do PDV */
+.pdv-category-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;margin:12px 0}
+.pdv-category-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-height:86px;padding:12px;border:1px solid #dfe7ee;border-radius:12px;background:#fff;color:#263445;text-align:left;cursor:pointer}
+.pdv-category-tile:hover{border-color:#159879;background:#f5fbf9}
+.pdv-category-tile.is-active{border:2px solid #159879;background:#eaf8f3;box-shadow:0 0 0 2px rgba(21,152,121,.08)}
+.pdv-category-symbol{font-size:19px;line-height:1.2}
+.pdv-category-tile b{font-size:13px;line-height:1.2}
+.pdv-category-tile small{font-size:11px;color:#687889}
+@media(max-width:800px){.pdv-category-tiles{display:flex;overflow-x:auto;gap:8px;padding:2px 1px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.pdv-category-tile{flex:0 0 132px;min-height:82px;scroll-snap-align:start;padding:10px}.pdv-category-tile b{font-size:13px}}
