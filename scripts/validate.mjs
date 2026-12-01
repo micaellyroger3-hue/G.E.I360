@@ -309,7 +309,7 @@ assert.ok(modules.includes('GEI_MODULE_PAGES'), 'Dynamic module page map missing
 assert.ok(modules.includes('geiLoadModuleAccess') && modules.includes('geiRenderModuleNavigation'), 'Dynamic module catalog loading/navigation missing');
 assert.ok(modules.includes('geiRenderCompanyModuleSettings') && modules.includes('company_modules'), 'Company module controls missing');
 assert.ok(modules.includes('geiPageIsEnabled'), 'Disabled modules must be blocked in navigation routing');
-assert.ok(html.includes('modules.js?v=20261201-combo-components-06') && html.includes('hr-time-compliance.js?v=20261123-01'), 'Dynamic module and HR calculation asset cache versions missing');
+assert.ok(html.includes('modules.js?v=20261201-bank-accounts-01') && html.includes('hr-time-compliance.js?v=20261123-01'), 'Dynamic module and HR calculation asset cache versions missing');
 assert.ok(html.includes('hr.js?v=20261119-07') && worker.includes('hr.js?v=20261119-07'), 'HR tax settings asset cache version missing');
 assert.ok(hr.includes('fap_factor') && hr.includes('anexo_iv_revenue_share') && hr.includes('third_party_confirmed'), 'Verified FAP and mixed Simples tax parameters missing');
 assert.ok(hr.includes('hrRateSettings(c)') && hr.includes('anexo_iv_share'), 'Employee-level Anexo IV payroll allocation missing');
@@ -330,7 +330,7 @@ assert.ok(hrMixedAnnexMigration.includes("'mixed'"), 'Mixed Simples annex databa
 const hrCompRestMigration = fs.readFileSync('supabase/migrations/20261119165726_hr_link_compensatory_rest_to_workday.sql', 'utf8');
 assert.ok(hrCompRestMigration.includes('compensation_for_date') && hrTimeCompliance.includes('x.compensation_for_date===d.day'), 'Compensatory rest must be linked to the exact worked day');
 assert.ok(hrTimeCompliance.includes('transitionDailyCap') && hrTimeCompliance.includes('defaultDailyLimit') && hrTimeCompliance.includes('d.planned>0?d.planned:720'), 'Legal daily work limits must account for 12x36 and the 5x2 transition');
-assert.ok(worker.includes('modules.js?v=20261201-combo-components-06') && worker.includes('gei360-shell-v60'), 'Service worker cache must match dynamic module release');
+assert.ok(worker.includes('modules.js?v=20261201-bank-accounts-01') && worker.includes('gei360-shell-v60'), 'Service worker cache must match dynamic module release');
 
 assert.ok(modules.includes('invite-company-member') && modules.includes('data-employee-invite'), 'Employee invitation UI missing');
 assert.ok(inviteFunction.includes('auth.admin.inviteUserByEmail') && inviteFunction.includes('company_members'), 'Secure employee invitation function missing');
@@ -405,7 +405,7 @@ assert.ok((privateRpcMigration.match(/security invoker/g) || []).length >= 6, 'A
 
 assert.ok(modules.includes("create_sale_cart_checkout"), 'PDV must use the atomic checkout RPC when enabled');
 assert.ok(modules.includes('form.dataset.checkoutKey') && modules.includes('crypto.randomUUID()'), 'PDV checkout must reuse an idempotency key after network failures');
-assert.ok(worker.includes('gei360-shell-v60') && html.includes('modules.js?v=20261201-combo-components-06'), 'Atomic checkout assets must invalidate the PWA cache');
+assert.ok(worker.includes('gei360-shell-v60') && html.includes('modules.js?v=20261201-bank-accounts-01'), 'Atomic checkout assets must invalidate the PWA cache');
 const atomicCheckoutSql = fs.readFileSync('supabase/migrations/20261130172915_pdv_atomic_checkout.sql', 'utf8');
 assert.ok(atomicCheckoutSql.includes('sales_company_checkout_key_uidx') && atomicCheckoutSql.includes('private.create_sale_cart_checkout'), 'Atomic checkout migration and idempotency index missing');
 assert.ok(atomicCheckoutSql.includes('cash_transactions') && atomicCheckoutSql.includes('financial_entries'), 'Atomic checkout must link cash and finance in the database transaction');
