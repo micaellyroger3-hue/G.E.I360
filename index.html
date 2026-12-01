@@ -49,6 +49,57 @@
 .pdv-quantity-control button{min-width:36px;min-height:36px}
 @media(min-width:900px){.pdv-workspace>.grid:first-child{grid-template-columns:repeat(3,minmax(0,1fr))}.pdv-workspace>.grid:first-child>.field:has(#saleProductGrid){grid-column:1/-1}.pdv-workspace>#saleCart{max-height:440px;overflow:auto}}
 @media(max-width:600px){.pdv-workspace>.grid:first-child{grid-template-columns:1fr}.pdv-workspace>.grid:first-child>.field:has(#saleProductGrid){padding:11px}#saleProductGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pdv-product-tile{min-height:190px;padding:9px}.pdv-product-image{height:92px}.pdv-add-hint{width:100%;text-align:center}}
+
+/* G.E.I360 PDV Premium — layout de operação em duas áreas */
+@media(min-width:980px){
+  #saleForm.pdv-workspace{
+    display:grid;
+    grid-template-columns:minmax(0,1.18fr) minmax(330px,.82fr);
+    grid-template-rows:auto auto auto auto auto;
+    align-items:start;
+    gap:14px;
+  }
+  #saleForm.pdv-workspace>.grid:first-child{
+    grid-column:1;grid-row:1;
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  #saleForm.pdv-workspace>.grid:first-child>.field:has(#saleProductGrid){
+    grid-column:1/-1;
+  }
+  #saleForm #addSaleItem{grid-column:1;grid-row:2;min-height:48px}
+  #saleForm #saleCart{
+    grid-column:2;grid-row:1 / span 5;
+    position:sticky;top:12px;max-height:calc(100vh - 150px);
+    overflow:auto;background:#fff;border:1px solid #dfe7ee;
+    border-radius:16px;padding:12px;
+  }
+  #saleForm.pdv-workspace>.grid:nth-of-type(2){grid-column:1;grid-row:3;margin-top:0!important}
+  #saleForm #saleTotals{grid-column:1;grid-row:4;position:static}
+  #saleForm #finishSale{grid-column:1;grid-row:5;min-height:56px}
+}
+#saleForm #saleCart table{min-width:460px}
+#saleForm #saleCart th{position:sticky;top:0;z-index:1}
+#saleForm #saleCart .empty{min-height:150px;display:grid;place-items:center}
+#saleForm #saleProductSearch{border:1px solid #d7e0e8;background:#fff}
+#saleForm #saleProductSearch:focus,
+#saleForm select:focus,#saleForm input:focus{outline:3px solid #16866d22;border-color:#16866d}
+#saleForm #finishSale{font-size:15px;font-weight:800}
+@media(max-width:979px){
+  #saleForm.pdv-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  #saleForm.pdv-workspace>.grid:first-child{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #saleForm.pdv-workspace>.grid:first-child>.field:has(#saleProductGrid){grid-column:1/-1}
+  #saleForm #saleCart{grid-column:1;grid-row:auto;max-height:360px;overflow:auto}
+  #saleForm #addSaleItem,#saleForm.pdv-workspace>.grid:nth-of-type(2),#saleForm #saleTotals,#saleForm #finishSale{grid-column:1;grid-row:auto}
+}
+@media(max-width:560px){
+  #saleForm.pdv-workspace>.grid:first-child{grid-template-columns:minmax(0,1fr)}
+  #saleForm.pdv-workspace>.grid:first-child>.field:has(#saleProductGrid){grid-column:1}
+  #saleForm #saleCart{padding:8px}
+  #saleForm #saleCart table{min-width:420px}
+  #saleForm #finishSale{position:sticky;bottom:8px;z-index:3;box-shadow:0 5px 18px #16866d35}
+}
+
 </style></head><body>
 <section id="auth" class="login"><div class="loginbox"><div class="brand">G.E.I<b>360</b></div><h2 id="authTitle">Acesse sua plataforma</h2><p class="muted">Gestão empresarial integrada</p><div id="authMessage"></div><form id="authForm"><div class="field"><label>E-mail</label><input id="email" type="email" autocomplete="email" required></div><div class="field"><label>Senha</label><input id="password" type="password" minlength="6" autocomplete="current-password" required></div><button id="authSubmit" style="width:100%">Entrar</button></form><button class="alt" id="toggleAuth" style="width:100%;margin-top:9px">Criar uma conta</button><button class="alt" id="forgotPassword" type="button" style="width:100%;margin-top:7px">Esqueci minha senha</button></div></section>
 <section id="offlineMode" class="offline-screen hidden" role="status" aria-live="polite"><div class="offline-card"><div class="offline-mark">G.E.I<b>360</b></div><div class="offline-state"><span class="offline-dot"></span> MODO OFFLINE</div><h1>Aplicativo aberto sem internet</h1><p>A estrutura básica do G.E.I360 está disponível, mas os módulos e dados da empresa ficam bloqueados até a conexão voltar.</p><ul><li>Nenhum dado empresarial é carregado nesta tela.</li><li>Nenhuma consulta, alteração ou envio é realizado sem conexão.</li><li>Quando a internet voltar, toque em tentar novamente.</li></ul><div class="offline-actions"><button id="offlineRetry" type="button">Tentar novamente</button><button id="offlineInstall" class="alt" type="button" hidden>Instalar aplicativo</button></div><p class="muted" style="font-size:11px;margin-top:18px">No Android: use “Instalar app” ou “Adicionar à tela inicial” no menu do navegador. No computador: use o ícone de instalação na barra de endereço, quando disponível.</p></div></section>

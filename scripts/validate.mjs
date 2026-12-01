@@ -27,6 +27,8 @@ for (const feature of [
   'erpRenderReports','erpUploadDocument','create_sale_cart','receive_purchase_cart','Inteligência de gestão','overdueTotal'
 ]) assert.ok(modules.includes(feature) || html.includes(feature), 'Missing feature: ' + feature);
 assert.ok(modules.includes('erpSaleLocalDate') && modules.includes('erpSaleMonthKey') && modules.includes('erpEffectiveDueDate'), 'Brazilian local date handling missing');
+assert.ok(html.includes('PDV Premium — layout de operação em duas áreas') && html.includes('#saleForm #saleCart'), 'Premium two-area PDV layout missing');
+assert.ok(modules.includes("'G.E.I360','Comprovante de venda #'+sale.sale_number"), 'Generic sales receipt must use the G.E.I360 brand');
 assert.ok(modules.includes('erpBrazilDateFromDate') && modules.includes("timeZone:'America/Sao_Paulo'"), 'Explicit Brazil timezone handling missing');
 assert.ok(modules.includes('erpEffectiveDueDate(r)<erpToday()') && modules.includes('erpEffectiveDueDate(e)<today'), 'Overdue indicators must use Brazil local due dates');
 assert.ok(!/due_date<now\.toISOString\(\)\.slice\(0,10\)/.test(modules), 'UTC date comparisons must not be used for overdue calculations');
