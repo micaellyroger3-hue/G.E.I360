@@ -28,7 +28,7 @@ for (const feature of [
 ]) assert.ok(modules.includes(feature) || html.includes(feature), 'Missing feature: ' + feature);
 assert.ok(modules.includes('company_bank_accounts') && modules.includes('bankAccountForm') && modules.includes('Dados bancários salvos com segurança'), 'Protected bank account registry missing');
 const bankMigration = fs.readFileSync('supabase/migrations/20261201221612_company_bank_accounts.sql', 'utf8');
-assert.ok(bankMigration.toLowerCase().includes('enable row level security') && bankMigration.includes("ARRAY['owner','admin']") && bankMigration.includes('company_bank_accounts_one_primary_idx'), 'Bank account migration must enforce company-scoped owner/admin access and a single primary account');
+assert.ok(bankMigration.toLowerCase().includes('enable row level security') && bankMigration.toLowerCase().includes("array['owner','admin']") && bankMigration.includes('company_bank_accounts_one_primary_idx'), 'Bank account migration must enforce company-scoped owner/admin access and a single primary account');
 const bankLedgerMigration = fs.readFileSync('supabase/migrations/20261201222000_link_bank_accounts_cash_ledger.sql', 'utf8');
 assert.ok(bankLedgerMigration.includes('company_bank_accounts_cash_account_company_fk') && modules.includes('cash_account_id:String(f.get'), 'Bank accounts must link to the matching company cash ledger account');
 assert.ok(modules.includes('erpSaleLocalDate') && modules.includes('erpSaleMonthKey') && modules.includes('erpEffectiveDueDate'), 'Brazilian local date handling missing');
