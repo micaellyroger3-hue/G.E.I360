@@ -242,7 +242,7 @@ function handleRecoveryLink(){
  $('authMessage').innerHTML='<div class="notice">Digite uma nova senha com pelo menos 6 caracteres.</div>';
  return true;
 }
-async function loadCompanies(){companies=await api('/rest/v1/companies?select=id,name,tax_id,created_at&order=created_at.asc');if(!Array.isArray(companies))companies=[];companyId=companies[0]?.id||null}
+async function loadCompanies(){const rows=await api('/rest/v1/companies?select=id,name,tax_id,created_at&order=created_at.asc');const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;companies=Array.isArray(rows)?rows.filter(c=>uuid.test(String(c?.id||''))):[];const selected=companies.find(c=>c.id===companyId);companyId=selected?.id||companies[0]?.id||null}
 function setPage(page){document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('pageTitle').textContent=({home:'Visão geral',company:'Minha empresa',employees:'Funcionários'})[page];if(page==='home')renderHome();if(page==='company')renderCompany();if(page==='employees')renderEmployees()}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
 function render(){if(!companyId){$('companyLabel').textContent='Cadastre sua empresa';setPage('company')}else{$('companyLabel').textContent=companies.find(c=>c.id===companyId)?.name||'Empresa';setPage('home')}}
