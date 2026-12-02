@@ -510,7 +510,9 @@ function geiModuleEnabled(code) {
   if (!item || !item.is_available) return false;
   if (item.is_core === true) return true;
   const assigned = geiCompanyModuleRows.find(x => x.module_code === code);
-  return assigned ? assigned.is_enabled === true : item.is_available === true;
+  // Empresas existentes recebem uma configuração explícita; módulos opcionais
+  // não são ativados automaticamente em novas empresas.
+  return assigned ? assigned.is_enabled === true : false;
 }
 async function geiLoadModuleAccess() {
   if (!companyId) return;
