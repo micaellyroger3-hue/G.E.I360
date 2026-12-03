@@ -171,7 +171,7 @@ erpStartOperationalCamera('purchaseBarcodeVideo','purchaseBarcodeStatus','purcha
 });
 } $('purchaseTable').innerHTML=orders.length?'<div class="tablewrap"><table><thead><tr><th>Pedido</th><th>Data</th><th>Itens recebidos</th><th>Total</th><th>Situação</th></tr></thead><tbody>'+orders.map(o=>'<tr><td>#'+o.order_number+'</td><td>'+erpDisplayDate(erpLocalDateFromTimestamp(o.received_at||o.created_at))+'</td><td>'+orderItems.filter(x=>x.purchase_order_id===o.id).map(x=>{const p=products.find(y=>y.id===x.product_id);return esc(p?p.name:'Produto')+' × '+x.quantity}).join('<br>')+'</td><td>'+erpMoney(o.total)+'</td><td>'+erpFmt(o.status)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="card empty">Nenhuma compra registrada.</div>'}catch(e){erpPageShell('Compras e recebimento','Entrada de mercadorias','<div class="notice">Cadastre produtos primeiro. '+esc(e.message)+'</div>')}}
 let erpBarcodeStream=null,erpBarcodeTimer=null;
-function erpStopBarcode(){if(erpBarcodeTimer){clearInterval(erpBarcodeTimer);erpBarcodeTimer=null}if(erpBarcodeStream){erpBarcodeStream.getTracks().forEach(t=>t.stop());erpBarcodeStream=null}const v=$('barcodeVideo');if(v){v.pause();v.srcObject=null;v.classList.add('hidden')}}
+function erpStopBarcode(){if(erpBarcodeTimer){clearInterval(erpBarcodeTimer);erpBarcodeTimer=null}if(erpBarcodeStream){erpBarcodeStream.getTracks().forEach(t=>t.stop());erpBarcodeStream=null}['barcodeVideo','saleBarcodeVideo','purchaseBarcodeVideo'].forEach(id=>{const v=$(id);if(v){v.pause();v.srcObject=null;v.classList.add('hidden')}})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)erpStopBarcode()});
 document.addEventListener('pagehide',erpStopBarcode);
 
