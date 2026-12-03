@@ -30,12 +30,12 @@
       '<div class="gei-solo-guide-body">' +
         '<p>Você pode começar usando apenas seu acesso de proprietário. Não precisa cadastrar funcionários nem clientes para fazer uma venda de balcão.</p>' +
         '<ol>' +
-          '<li>Cadastre seus produtos ou serviços e seus preços.</li>' +
+          '<li>Cadastre seus produtos ou serviços e seus preços no catálogo.</li>' +
           (hasPdv ? '<li>Cadastre uma conta de caixa e abra o turno antes de receber vendas pelo PDV.</li>' : '<li>Use o fluxo de vendas disponível para sua empresa. O Frente de Caixa ainda não está habilitado neste perfil.</li>') +
           '<li>Na venda, mantenha “Consumidor não identificado” quando não precisar identificar o cliente.</li>' +
         '</ol>' +
         '<div class="toolbar gei-solo-guide-actions">' +
-          '<button type="button" class="alt" data-gei-solo-products>Cadastrar produtos</button>' +
+          '<button type="button" class="alt" data-gei-solo-products>Abrir catálogo</button>' +
           (hasPdv ? '<button type="button" data-gei-solo-cash>Abrir e configurar caixa</button>' : '') +
         '</div>' +
         '<small class="muted">Os controles de estoque, autorização e fechamento do caixa continuam valendo. Este guia não cria dados automaticamente.</small>' +
