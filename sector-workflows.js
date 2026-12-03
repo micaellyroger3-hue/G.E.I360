@@ -78,6 +78,7 @@
       const type=options.forceType||profile?.[0]?.business_type||'other';
       const cfg=flows[type]||flows.other;
       const records=await api('/rest/v1/gei_records?select=id,record_type,payload,created_at&company_id=eq.'+encodeURIComponent(companyId)+'&module_code=eq.sector_ops&order=created_at.desc&limit=200');
+      const branchRecords=records.filter(record=>cfg.types.some(type=>type.id===record.record_type));
       const optionsHtml=cfg.types.map((t,i)=>'<option value="'+i+'">'+esc(t.label)+'</option>').join('');
       erpPageShell(cfg.title,cfg.desc,
         '<section class="card"><div class="head"><div><b>'+esc(cfg.title)+'</b><p class="muted">'+esc(cfg.desc)+'</p></div><span class="gei-panel-tag">'+esc(type.toUpperCase())+'</span></div>'+(readOnly?'':'<div class="field"><label>Ramo / operação</label><select id="geiFlowBranch">'+Object.entries(flows).map(([k,v])=>'<option value="'+k+'" '+(k===type?'selected':'')+'>'+esc(v.title.replace(/^Operação · /,''))+'</option>').join('')+'</select></div>')+
@@ -102,7 +103,7 @@
       }
       const draw=()=>{
         const q=($('geiFlowSearch')?.value||'').toLocaleLowerCase('pt-BR');
-        const rows=records.filter(r=>{const t=cfg.types.find(x=>x.id===r.record_type);return (t?.label+' '+JSON.stringify(r.payload||{})).toLocaleLowerCase('pt-BR').includes(q)});
+        const rows=branchRecords.filter(r=>{const t=cfg.types.find(x=>x.id===r.record_type);return (t?.label+' '+JSON.stringify(r.payload||{})).toLocaleLowerCase('pt-BR').includes(q)});
         $('geiFlowHistory').innerHTML=rows.length?'<div class="tablewrap"><table><thead><tr><th>Registro</th><th>Informações</th><th>Data</th></tr></thead><tbody>'+rows.map(r=>{
           const t=cfg.types.find(x=>x.id===r.record_type),summary=Object.entries(r.payload||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>'<div><b>'+esc(k.replaceAll('_',' '))+':</b> '+esc(v)+'</div>').join('');
           return '<tr><td>'+esc(t?.label||r.record_type)+'</td><td>'+summary+'</td><td>'+new Date(r.created_at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+'</td></tr>';
