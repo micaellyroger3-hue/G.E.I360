@@ -204,6 +204,7 @@ async function erpStartOperationalCamera(videoId,statusId,startButtonId,stopButt
        status.textContent='Código lido: '+value;
        try{if(navigator.vibrate)navigator.vibrate(45)}catch(e){}
        onCode(value);
+       status.textContent+=' Câmera continua ativa; retire o produto da imagem para ler o próximo.';
       }
       lastSeenAt=now;
      }else if(lastCode&&now-lastSeenAt>1100){lastCode='';}
