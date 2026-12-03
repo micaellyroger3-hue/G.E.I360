@@ -192,13 +192,24 @@ async function erpStartOperationalCamera(videoId,statusId,startButtonId,stopButt
    erpBarcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
    video.srcObject=erpBarcodeStream;video.classList.remove('hidden');await video.play();
    status.textContent='Aponte a câmera para o código de barras.';
-   let busy=false;
+   let busy=false,lastCode='',lastSeenAt=0;
    erpBarcodeTimer=setInterval(async()=>{
     if(busy||!video.isConnected||video.readyState<2)return;
     busy=true;
-    try{const found=await detector.detect(video);const value=found?.[0]?.rawValue;if(value){stopCamera();status.textContent='Código lido: '+value;onCode(String(value).trim());}}
-    catch(error){}finally{busy=false}
-   },300);
+    try{
+     const found=await detector.detect(video),value=found?.[0]?.rawValue?String(found[0].rawValue).trim():'',now=Date.now();
+     if(value){
+      if(value!==lastCode||now-lastSeenAt>1300){
+       lastCode=value;
+       status.textContent='Código lido: '+value;
+       try{if(navigator.vibrate)navigator.vibrate(45)}catch(e){}
+       onCode(value);
+      }
+      lastSeenAt=now;
+     }else if(lastCode&&now-lastSeenAt>1100){lastCode='';}
+    }catch(error){}finally{busy=false}
+   },250);
+   status.textContent='Câmera ativa. Mostre um produto por vez; retire-o da imagem antes de ler o próximo.';
   }catch(error){stopCamera();status.textContent=error?.name==='NotAllowedError'?'Permita o acesso à câmera nas configurações do navegador.':'Não foi possível abrir a câmera neste aparelho.';}
  };
 }
