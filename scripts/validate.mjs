@@ -291,6 +291,9 @@ assert.ok(profiles.includes("'Produção e fichas de preparo (registro manual)':
 assert.ok(modules.includes('sectorOpsSearch') && modules.includes('sectorOpsExport') && modules.includes('Exportar CSV'), 'Sector history search and CSV export missing');
 const sectorWorkflows = fs.readFileSync('sector-workflows.js', 'utf8');
 assert.ok(sectorWorkflows.includes("branchSelect.onchange=()=>window.erpRenderSectorOperations({...options,forceType:branchSelect.value})"), 'Sector operation branch selector must switch the active workflow');
+for (const sectorType of ['restaurant','grocery','retail','services','distributor','ecommerce','construction','other','bakery']) {
+  assert.ok(sectorWorkflows.includes(sectorType + ': {'), `Operational workflow missing for ${sectorType}`);
+}
 
 // Regressões do PDV touchscreen e ciclo da venda.
 for (const feature of [
