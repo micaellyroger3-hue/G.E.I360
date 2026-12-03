@@ -9,7 +9,7 @@ const hrTime = fs.readFileSync('hr-time.js', 'utf8');
 const hrTimeCompliance = fs.readFileSync('hr-time-compliance.js', 'utf8');
 const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
 const worker = fs.readFileSync('sw.js', 'utf8');
-const hasCurrentShellCacheVersion = /const CACHE_NAME = 'gei360-shell-v\\d+'/.test(worker);
+const hasCurrentShellCacheVersion = /const CACHE_NAME = 'gei360-shell-v[0-9]+'/.test(worker);
 const inviteFunction = fs.readFileSync('supabase/functions/invite-company-member/index.ts', 'utf8');
 const functionConfig = fs.readFileSync('supabase/config.toml', 'utf8');
 
