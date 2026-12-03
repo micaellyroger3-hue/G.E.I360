@@ -52,7 +52,8 @@ assert.ok(html.includes("navigator.serviceWorker.register('./sw.js')"), 'Service
 const version = html.match(/modules\.js\?v=([^"']+)/)?.[1];
 assert.ok(version, 'Versioned modules.js asset missing');
 assert.ok(worker.includes('./modules.js?v=' + version), 'Service worker must cache the current modules.js version');
-assert.ok(html.includes('pdv-mobile.css?v=20261201-combo-components-06') && worker.includes('./pdv-mobile.css?v=20261201-combo-components-06'), 'Hybrid PDV stylesheet must be versioned and cached by the PWA');
+const pdvCssVersion = html.match(/pdv-mobile\\.css\\?v=([^"']+)/)?.[1];
+assert.ok(pdvCssVersion && worker.includes('./pdv-mobile.css?v=' + pdvCssVersion), 'Hybrid PDV stylesheet must use the same version in HTML and the PWA cache');
 assert.ok(worker.includes('if (url.origin !== self.location.origin) return'), 'Service worker must not intercept external APIs');
 assert.ok(html.includes('refreshSessionToken') && html.includes('refreshPromise'), 'Automatic session refresh missing');
 assert.ok(html.includes('/auth/v1/recover') && html.includes('handleRecoveryLink'), 'Password recovery flow missing');
