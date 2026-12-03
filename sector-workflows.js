@@ -2,6 +2,15 @@
    Registros isolados por company_id em gei_records; não altera vendas, estoque ou financeiro. */
 (() => {
   const flows = {
+    grocery: {
+      title:'Mercado, mercearia e hortifruti',
+      desc:'Contagem, validade, perdas e ofertas. Registros operacionais; ajustes reais de estoque devem ser feitos no módulo Estoque.',
+      types:[
+        {id:'grocery_stock_count',label:'Contagem / conferência de estoque',fields:[['date','Data da contagem','date',true],['product','Produto','text',true],['sku','Código / EAN','text'],['location','Setor / local','text'],['system_quantity','Quantidade no sistema','number'],['counted_quantity','Quantidade contada','number',true],['unit','Unidade','text'],['notes','Divergência / observações','textarea']]},
+        {id:'grocery_expiry_loss',label:'Validade / perda / quebra',fields:[['product','Produto','text',true],['lot','Lote','text'],['expiry','Validade','date'],['quantity','Quantidade','number',true],['reason','Motivo','select',true,['Vencimento','Avaria','Quebra','Consumo interno','Outro']],['action','Providência','select',true,['Separado','Descartado','Em análise']],['notes','Observações','textarea']]},
+        {id:'grocery_promotion',label:'Oferta / campanha',fields:[['product','Produto','text',true],['regular_price','Preço normal (R$)','number',true],['promo_price','Preço promocional (R$)','number',true],['start','Início','date'],['end','Fim','date'],['channel','Canal','select',false,['Loja física','WhatsApp','Entrega própria','Outro']],['notes','Condições / observações','textarea']]}
+      ]
+    },
     restaurant: {
       title:'Lanchonete e restaurante',
       desc:'Ficha do pedido, tamanhos, adicionais e acompanhamento de preparo.',
@@ -15,6 +24,14 @@
       types:[
         {id:'bakery_recipe',label:'Receita / ficha técnica',fields:[['product','Produto','text',true],['ingredients','Ingredientes e quantidades','textarea',true],['yield','Rendimento da receita','number'],['unit','Unidade do rendimento','text'],['cost','Custo estimado (R$)','number'],['notes','Modo de preparo / observações','textarea']]},
         {id:'bakery_batch',label:'Ordem de produção',fields:[['product','Produto a produzir','text',true],['quantity','Quantidade do lote','number',true],['date','Data de produção','date',true],['responsible','Responsável','text'],['ingredients','Ingredientes separados','textarea'],['status','Situação','select',true,['Planejada','Em produção','Concluída','Cancelada']]]}
+      ]
+    },
+    retail: {
+      title:'Loja e comércio em geral',
+      desc:'Reservas e pedidos, trocas e devoluções. Os registros não alteram automaticamente vendas, caixa ou estoque.',
+      types:[
+        {id:'retail_order',label:'Pedido / reserva de produto',fields:[['number','Número do pedido','text'],['customer','Cliente','text'],['items','Produtos e quantidades','textarea',true],['value','Valor combinado (R$)','number'],['channel','Canal','select',false,['Loja física','WhatsApp','Instagram','Telefone','Outro']],['status','Situação','select',true,['Solicitado','Aguardando pagamento','Separando','Pronto para retirada','Entregue','Cancelado']],['deadline','Prazo / retirada','date'],['notes','Observações','textarea']]},
+        {id:'retail_exchange',label:'Troca / devolução — registro',fields:[['sale_ref','Referência da venda','text'],['product','Produto','text',true],['quantity','Quantidade','number',true],['reason','Motivo','select',true,['Defeito','Tamanho / modelo','Desistência','Outro']],['status','Tratativa','select',true,['Solicitada','Em análise','Aprovada','Recusada','Concluída']],['notes','Observações','textarea']]}
       ]
     },
     services: {
