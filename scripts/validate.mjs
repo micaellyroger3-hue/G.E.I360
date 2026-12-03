@@ -289,6 +289,8 @@ assert.ok(modules.includes("readOnly:companyRole==='viewer'"), 'Sector operation
 assert.ok(html.includes('data-page="sector"'), 'Sector operations navigation missing');
 assert.ok(profiles.includes("'Produção e fichas de preparo (registro manual)':'sector'") && profiles.includes("'Controle manual de validade e perdas':'sector'"), 'Implemented sector profile shortcuts must open operational area');
 assert.ok(modules.includes('sectorOpsSearch') && modules.includes('sectorOpsExport') && modules.includes('Exportar CSV'), 'Sector history search and CSV export missing');
+const sectorWorkflows = fs.readFileSync('sector-workflows.js', 'utf8');
+assert.ok(sectorWorkflows.includes("branchSelect.onchange=()=>window.erpRenderSectorOperations({...options,forceType:branchSelect.value})"), 'Sector operation branch selector must switch the active workflow');
 
 // Regressões do PDV touchscreen e ciclo da venda.
 for (const feature of [
