@@ -332,7 +332,8 @@ assert.ok(hrMixedAnnexMigration.includes("'mixed'"), 'Mixed Simples annex databa
 const hrCompRestMigration = fs.readFileSync('supabase/migrations/20261119165726_hr_link_compensatory_rest_to_workday.sql', 'utf8');
 assert.ok(hrCompRestMigration.includes('compensation_for_date') && hrTimeCompliance.includes('x.compensation_for_date===d.day'), 'Compensatory rest must be linked to the exact worked day');
 assert.ok(hrTimeCompliance.includes('transitionDailyCap') && hrTimeCompliance.includes('defaultDailyLimit') && hrTimeCompliance.includes('d.planned>0?d.planned:720'), 'Legal daily work limits must account for 12x36 and the 5x2 transition');
-const cachedModulesVersion = html.match(/modules\\.js\\?v=([^\"']+)/)?.[1];\nassert.ok(cachedModulesVersion && worker.includes('./modules.js?v=' + cachedModulesVersion) && /gei360-shell-v[0-9]+/.test(worker), 'Service worker cache must match dynamic module release');
+const cachedModulesVersion = html.match(/modules\.js\?v=([^"']+)/)?.[1];
+assert.ok(cachedModulesVersion && worker.includes('./modules.js?v=' + cachedModulesVersion) && /gei360-shell-v[0-9]+/.test(worker), 'Service worker cache must match dynamic module release');
 
 assert.ok(modules.includes('invite-company-member') && modules.includes('data-employee-invite'), 'Employee invitation UI missing');
 assert.ok(inviteFunction.includes('auth.admin.inviteUserByEmail') && inviteFunction.includes('company_members'), 'Secure employee invitation function missing');
