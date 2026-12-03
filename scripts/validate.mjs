@@ -292,7 +292,7 @@ assert.ok(modules.includes('sectorOpsSearch') && modules.includes('sectorOpsExpo
 const sectorWorkflows = fs.readFileSync('sector-workflows.js', 'utf8');
 assert.ok(sectorWorkflows.includes("branchSelect.onchange=()=>window.erpRenderSectorOperations({...options,forceType:branchSelect.value})"), 'Sector operation branch selector must switch the active workflow');
 for (const sectorType of ['restaurant','grocery','retail','services','distributor','ecommerce','construction','other','bakery']) {
-  assert.ok(new RegExp('(?:^|\\\\s)' + sectorType + ':\\\\s*\\\\{').test(sectorWorkflows), `Operational workflow missing for ${sectorType}`);
+  assert.ok(sectorWorkflows.includes(sectorType + ': {') || sectorWorkflows.includes(sectorType + ':{'), `Operational workflow missing for ${sectorType}`);
 }
 
 // Regressões do PDV touchscreen e ciclo da venda.
