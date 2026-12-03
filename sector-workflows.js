@@ -68,6 +68,10 @@
         '<form id="geiFlowForm"><div class="field"><label>O que deseja registrar?</label><select id="geiFlowType">'+optionsHtml+'</select></div><div id="geiFlowFields" class="grid"></div><button id="geiFlowSave">Salvar registro</button></form>')+
         '</section><section class="card"><div class="head"><div><b>Histórico operacional</b><p class="muted">Registros desta empresa, mais recentes primeiro.</p></div><span class="gei-count">'+records.length+'</span></div><input id="geiFlowSearch" class="search" placeholder="Pesquisar registros..."><div id="geiFlowHistory"></div></section>'+
         '<p class="muted" style="font-size:12px">Os registros ficam vinculados à empresa selecionada. Eles organizam a operação, mas não lançam automaticamente vendas, baixas de estoque, contas financeiras ou integrações externas.</p>');
+      if(!readOnly){
+        const branchSelect=$('geiFlowBranch');
+        if(branchSelect) branchSelect.onchange=()=>window.erpRenderSectorOperations({...options,forceType:branchSelect.value});
+      }
       const renderFields=()=>{const t=cfg.types[Number($('geiFlowType').value)||0];$('geiFlowFields').innerHTML=t.fields.map(fieldHtml).join('')};
       if(!readOnly){
         renderFields();$('geiFlowType').onchange=renderFields;
