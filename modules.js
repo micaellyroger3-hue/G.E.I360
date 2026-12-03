@@ -242,7 +242,9 @@ async function erpRenderCash(){
   const bankKindLabels={bank_account:'Conta bancária',digital_wallet:'Carteira digital',card_terminal:'Maquininha / adquirente'};
   const bankBalance=a=>Number(a.opening_balance||0)+bankMovements.filter(m=>m.bank_account_id===a.id).reduce((n,m)=>n+(m.direction==='in'?1:-1)*Number(m.amount||0),0);
   const bankCards=bankAccounts.map(a=>'<article class="card"><div class="toolbar" style="justify-content:space-between"><div><b>'+esc(a.account_name)+'</b><div class="muted">'+esc(bankProviderLabels[a.provider_code]||a.provider_code)+' · '+esc(bankKindLabels[a.account_kind]||a.account_kind)+'</div></div>'+(a.is_primary?'<span class="badge">Principal</span>':'')+'</div>'+
-   '<div class="toolbar"><b>Saldo interno: '+erpMoney(bankBalance(a))+'</b><span class="muted">'+(a.is_primary?'Conta principal':'Conta secundária')+'</span></div>'+\n   '<div class="muted">Saldo calculado pelo saldo inicial e pelos movimentos registrados no G.E.I360; não é consulta bancária em tempo real.</div>'+\n   '<div class="muted">Titular: '+esc(a.holder_name||'Não informado')+' · Documento: '+esc(a.holder_document||'Não informado')+'</div>'+
+   '<div class="toolbar"><b>Saldo interno: '+erpMoney(bankBalance(a))+'</b><span class="muted">'+(a.is_primary?'Conta principal':'Conta secundária')+'</span></div>'+
+   '<div class="muted">Saldo calculado pelo saldo inicial e pelos movimentos registrados no G.E.I360; não é consulta bancária em tempo real.</div>'+
+   '<div class="muted">Titular: '+esc(a.holder_name||'Não informado')+' · Documento: '+esc(a.holder_document||'Não informado')+'</div>'+
    '<div class="muted">Conta vinculada ao caixa: '+esc(accounts.find(x=>x.id===a.cash_account_id)?.name||'Não vinculada')+'</div>'+
    '<div class="muted">Agência: '+esc(a.branch_number||'—')+' · Conta: '+esc((a.account_number||'—')+(a.account_digit?'-'+a.account_digit:''))+' · Banco: '+esc(a.bank_code||'—')+'</div>'+
    '<div class="muted">Chave Pix ('+esc(a.pix_key_type||'não definida')+'): '+esc(a.pix_key||'Não cadastrada')+'</div>'+
