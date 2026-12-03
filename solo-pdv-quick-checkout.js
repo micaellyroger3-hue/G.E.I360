@@ -7,11 +7,10 @@
   function enhanceSoloSales(){
     const form = document.getElementById('saleForm');
     if (!form || form.dataset.soloEnhanced === '1') return;
-    form.dataset.soloEnhanced = '1';
-    form.classList.add('gei-solo-pdv');
-
     const grid = form.querySelector(':scope > .grid');
     if (!grid) return;
+    form.dataset.soloEnhanced = '1';
+    form.classList.add('gei-solo-pdv');
     const extras = document.createElement('details');
     extras.className = 'gei-solo-sale-options';
     extras.innerHTML = '<summary>Opções adicionais <span>Cliente, desconto e observações (opcional)</span></summary><div class="gei-solo-sale-options-body"></div>';
@@ -28,6 +27,10 @@
 
     const legacyLabel = [...form.querySelectorAll('label')].find(label => label.textContent.trim() === 'Produto (lista)');
     const legacySelect = form.querySelector('select[name="product_id"]');
+    if (legacySelect && form.querySelector('#saleProductGrid')) {
+      /* O catálogo por toque adiciona itens diretamente; o seletor legado é apenas alternativa. */
+      legacySelect.required = false;
+    }
     if (legacyLabel && legacySelect) {
       const fallback = document.createElement('div');
       fallback.className = 'gei-solo-list-fallback';
