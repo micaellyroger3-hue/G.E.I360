@@ -2,6 +2,15 @@
    Registros isolados por company_id em gei_records; não altera vendas, estoque ou financeiro. */
 (() => {
   const flows = {
+    grocery: {
+      title:'Mercado, mercearia e hortifruti',
+      desc:'Contagem, validade, perdas e ofertas. Registros operacionais; ajustes reais de estoque devem ser feitos no módulo Estoque.',
+      types:[
+        {id:'grocery_stock_count',label:'Contagem / conferência de estoque',fields:[['date','Data da contagem','date',true],['product','Produto','text',true],['sku','Código / EAN','text'],['location','Setor / local','text'],['system_quantity','Quantidade no sistema','number'],['counted_quantity','Quantidade contada','number',true],['unit','Unidade','text'],['notes','Divergência / observações','textarea']]},
+        {id:'grocery_expiry_loss',label:'Validade / perda / quebra',fields:[['product','Produto','text',true],['lot','Lote','text'],['expiry','Validade','date'],['quantity','Quantidade','number',true],['reason','Motivo','select',true,['Vencimento','Avaria','Quebra','Consumo interno','Outro']],['action','Providência','select',true,['Separado','Descartado','Em análise']],['notes','Observações','textarea']]},
+        {id:'grocery_promotion',label:'Oferta / campanha',fields:[['product','Produto','text',true],['regular_price','Preço normal (R$)','number',true],['promo_price','Preço promocional (R$)','number',true],['start','Início','date'],['end','Fim','date'],['channel','Canal','select',false,['Loja física','WhatsApp','Entrega própria','Outro']],['notes','Condições / observações','textarea']]}
+      ]
+    },
     restaurant: {
       title:'Lanchonete e restaurante',
       desc:'Ficha do pedido, tamanhos, adicionais e acompanhamento de preparo.',
@@ -15,6 +24,14 @@
       types:[
         {id:'bakery_recipe',label:'Receita / ficha técnica',fields:[['product','Produto','text',true],['ingredients','Ingredientes e quantidades','textarea',true],['yield','Rendimento da receita','number'],['unit','Unidade do rendimento','text'],['cost','Custo estimado (R$)','number'],['notes','Modo de preparo / observações','textarea']]},
         {id:'bakery_batch',label:'Ordem de produção',fields:[['product','Produto a produzir','text',true],['quantity','Quantidade do lote','number',true],['date','Data de produção','date',true],['responsible','Responsável','text'],['ingredients','Ingredientes separados','textarea'],['status','Situação','select',true,['Planejada','Em produção','Concluída','Cancelada']]]}
+      ]
+    },
+    retail: {
+      title:'Loja e comércio em geral',
+      desc:'Reservas e pedidos, trocas e devoluções. Os registros não alteram automaticamente vendas, caixa ou estoque.',
+      types:[
+        {id:'retail_order',label:'Pedido / reserva de produto',fields:[['number','Número do pedido','text'],['customer','Cliente','text'],['items','Produtos e quantidades','textarea',true],['value','Valor combinado (R$)','number'],['channel','Canal','select',false,['Loja física','WhatsApp','Instagram','Telefone','Outro']],['status','Situação','select',true,['Solicitado','Aguardando pagamento','Separando','Pronto para retirada','Entregue','Cancelado']],['deadline','Prazo / retirada','date'],['notes','Observações','textarea']]},
+        {id:'retail_exchange',label:'Troca / devolução — registro',fields:[['sale_ref','Referência da venda','text'],['product','Produto','text',true],['quantity','Quantidade','number',true],['reason','Motivo','select',true,['Defeito','Tamanho / modelo','Desistência','Outro']],['status','Tratativa','select',true,['Solicitada','Em análise','Aprovada','Recusada','Concluída']],['notes','Observações','textarea']]}
       ]
     },
     services: {
@@ -61,6 +78,7 @@
       const type=options.forceType||profile?.[0]?.business_type||'other';
       const cfg=flows[type]||flows.other;
       const records=await api('/rest/v1/gei_records?select=id,record_type,payload,created_at&company_id=eq.'+encodeURIComponent(companyId)+'&module_code=eq.sector_ops&order=created_at.desc&limit=200');
+      const branchRecords=records.filter(record=>cfg.types.some(type=>type.id===record.record_type));
       const optionsHtml=cfg.types.map((t,i)=>'<option value="'+i+'">'+esc(t.label)+'</option>').join('');
       erpPageShell(cfg.title,cfg.desc,
         '<section class="card"><div class="head"><div><b>'+esc(cfg.title)+'</b><p class="muted">'+esc(cfg.desc)+'</p></div><span class="gei-panel-tag">'+esc(type.toUpperCase())+'</span></div>'+(readOnly?'':'<div class="field"><label>Ramo / operação</label><select id="geiFlowBranch">'+Object.entries(flows).map(([k,v])=>'<option value="'+k+'" '+(k===type?'selected':'')+'>'+esc(v.title.replace(/^Operação · /,''))+'</option>').join('')+'</select></div>')+
@@ -68,6 +86,10 @@
         '<form id="geiFlowForm"><div class="field"><label>O que deseja registrar?</label><select id="geiFlowType">'+optionsHtml+'</select></div><div id="geiFlowFields" class="grid"></div><button id="geiFlowSave">Salvar registro</button></form>')+
         '</section><section class="card"><div class="head"><div><b>Histórico operacional</b><p class="muted">Registros desta empresa, mais recentes primeiro.</p></div><span class="gei-count">'+records.length+'</span></div><input id="geiFlowSearch" class="search" placeholder="Pesquisar registros..."><div id="geiFlowHistory"></div></section>'+
         '<p class="muted" style="font-size:12px">Os registros ficam vinculados à empresa selecionada. Eles organizam a operação, mas não lançam automaticamente vendas, baixas de estoque, contas financeiras ou integrações externas.</p>');
+      if(!readOnly){
+        const branchSelect=$('geiFlowBranch');
+        if(branchSelect) branchSelect.onchange=()=>window.erpRenderSectorOperations({...options,forceType:branchSelect.value});
+      }
       const renderFields=()=>{const t=cfg.types[Number($('geiFlowType').value)||0];$('geiFlowFields').innerHTML=t.fields.map(fieldHtml).join('')};
       if(!readOnly){
         renderFields();$('geiFlowType').onchange=renderFields;
@@ -81,7 +103,7 @@
       }
       const draw=()=>{
         const q=($('geiFlowSearch')?.value||'').toLocaleLowerCase('pt-BR');
-        const rows=records.filter(r=>{const t=cfg.types.find(x=>x.id===r.record_type);return (t?.label+' '+JSON.stringify(r.payload||{})).toLocaleLowerCase('pt-BR').includes(q)});
+        const rows=branchRecords.filter(r=>{const t=cfg.types.find(x=>x.id===r.record_type);return (t?.label+' '+JSON.stringify(r.payload||{})).toLocaleLowerCase('pt-BR').includes(q)});
         $('geiFlowHistory').innerHTML=rows.length?'<div class="tablewrap"><table><thead><tr><th>Registro</th><th>Informações</th><th>Data</th></tr></thead><tbody>'+rows.map(r=>{
           const t=cfg.types.find(x=>x.id===r.record_type),summary=Object.entries(r.payload||{}).filter(([,v])=>v!==null&&v!=='').map(([k,v])=>'<div><b>'+esc(k.replaceAll('_',' '))+':</b> '+esc(v)+'</div>').join('');
           return '<tr><td>'+esc(t?.label||r.record_type)+'</td><td>'+summary+'</td><td>'+new Date(r.created_at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+'</td></tr>';
