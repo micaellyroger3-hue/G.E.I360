@@ -1,6 +1,6 @@
 # Reconciliação do histórico de migrations — G.E.I360
 
-**Estado atualizado em 29/11/2026.** O bloco abaixo é a referência atual; a auditoria datada de 25/11 permanece mais abaixo como histórico.
+**Bloco histórico de 29/11/2026 — substituído pela auditoria de 04/12/2026.** Consulte primeiro [`MIGRATION_RECONCILIATION_2026-12-04.md`](MIGRATION_RECONCILIATION_2026-12-04.md) para o inventário atual (58 remotas, 54 arquivos em main, 47 na branch desta PR) e [`SECURITY_ADVISOR_REVIEW_2026-12-04.md`](SECURITY_ADVISOR_REVIEW_2026-12-04.md) para os alertas atuais. Os números abaixo são apenas o registro histórico da auditoria de 29/11 e não devem ser usados como estado atual.
 
 ## Estado atual confirmado no Supabase
 
