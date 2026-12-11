@@ -310,3 +310,12 @@ body{width:100%;min-width:320px;overflow-x:hidden}
 .gei-bundle-line{padding-top:9px;margin-top:9px;border-top:1px solid #e8edf1}
 .gei-bundle-line span{overflow-wrap:anywhere}
 @media(max-width:700px){.gei-bundle-manager{padding:13px}.gei-bundle-manager .grid{grid-template-columns:minmax(0,1fr)}.gei-bundle-manager select,.gei-bundle-manager input{width:100%;min-height:46px;font-size:16px}.gei-bundle-title{align-items:flex-start;flex-direction:column}}
+
+
+/* Leitura por scanner USB/Bluetooth no PDV e no recebimento */
+.pdv-scan-field{display:grid;gap:6px;margin:10px 0 12px;padding:12px;border:1px solid #b9d9d0;border-radius:12px;background:#f5fbf9}
+.pdv-scan-field label{font-size:13px;font-weight:800;color:#145b4b}
+.pdv-scan-field input{width:100%;min-height:48px;padding:12px;border:2px solid #16856c;border-radius:10px;background:#fff;font-size:16px;letter-spacing:.04em}
+.pdv-scan-field input:focus{outline:3px solid #b9e5d8;outline-offset:2px}
+.pdv-scan-field small{font-size:12px;line-height:1.4}
+@media(max-width:800px){.pdv-scan-field{padding:11px}.pdv-scan-field input{min-height:50px;font-size:16px}}
