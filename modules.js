@@ -187,6 +187,7 @@ function erpBarcodeConfirm(){
   const soundOn=sound?sound.checked:localStorage.getItem('gei360_scan_sound')!=='off';
   const vibrationOn=vibration?vibration.checked:localStorage.getItem('gei360_scan_vibration')!=='off';
   if(soundOn){
+   erpBarcodePrepareAudio();
    const ctx=window.__geiBarcodeAudio; if(ctx){const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(1250,ctx.currentTime);gain.gain.setValueAtTime(0.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.16,ctx.currentTime+0.012);gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.105);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+0.11);}
   }
   if(vibrationOn&&navigator.vibrate)navigator.vibrate(65);
