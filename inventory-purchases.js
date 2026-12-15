@@ -89,6 +89,7 @@
  const write=(k,v)=>localStorage.setItem('gei360:'+k+':'+companyKey(),JSON.stringify(v));
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const cash=n=>'R$ '+Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const formatLocalDate=value=>{const parsed=new Date(value);return Number.isNaN(parsed.getTime())?String(value||'—'):parsed.toLocaleString('pt-BR')};
  function inventoryHistory(){
   const card=document.getElementById('geiInventoryCard'); if(!card||card.dataset.historyReady)return;card.dataset.historyReady='1';
   const bar=document.createElement('div');bar.className='toolbar';bar.innerHTML='<button type="button" id="geiInvSaveHistory">Guardar fechamento da contagem</button><button type="button" class="alt" id="geiInvHistoryToggle">Ver histórico</button>';
@@ -135,10 +136,10 @@
      const order={id:'local-split-'+stamp+'-'+index+'-'+Math.random().toString(36).slice(2,6),number:nextOrderNumber(existing),supplierId:id,supplierName:s?.textContent||'Fornecedor',dueDate:'',notes:'Rascunho gerado pela divisão automática. Revisar preços, frete e prazo antes de enviar.',items:list.map(x=>({productId:x.productId,name:x.name,quantity:x.quantity,cost:Number(x.unitCost||0)})),total:list.reduce((n,x)=>n+x.quantity*Number(x.unitCost||0),0),status:'Rascunho',createdAt:new Date().toISOString()};
      existing.push(order);created.push(order);
     });
-    write('supplier-orders',existing);
+    write('supplier-orders',existing);recordPriceHistory();
     panel.insertAdjacentHTML('beforeend','<p class="ok">'+created.length+' rascunho(s) separado(s) criado(s). Nada foi enviado ao fornecedor nem lançado no estoque.</p>');
     const draftHost=document.getElementById('geiPoDrafts');
-    if(draftHost)draftHost.innerHTML='<h4>Pedidos e rascunhos deste aparelho</h4>'+existing.slice().reverse().map(o=>'<article class="card"><b>Pedido local '+esc(o.number)+'</b><p>'+esc(o.supplierName)+' · '+esc(o.status)+' · '+esc(o.createdAt)+'</p><p>'+o.items.length+' item(ns) · '+cash(o.total)+'</p></article>').join('');
+    if(draftHost)draftHost.innerHTML='<h4>Pedidos e rascunhos deste aparelho</h4>'+existing.slice().reverse().map(o=>'<article class="card"><b>Pedido local '+esc(o.number)+'</b><p>'+esc(o.supplierName)+' · '+esc(o.status)+' · '+esc(formatLocalDate(o.createdAt))+'</p><p>'+o.items.length+' item(ns) · '+cash(o.total)+'</p></article>').join('');
    };
   };
   document.getElementById('geiPoPriceHistory').onclick=()=>{
