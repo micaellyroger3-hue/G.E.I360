@@ -13,6 +13,8 @@ const inviteFunction = fs.readFileSync('supabase/functions/invite-company-member
 const functionConfig = fs.readFileSync('supabase/config.toml', 'utf8');
 
 new Function(modules);
+assert.ok(modules.includes('if(!video.isConnected){stopCamera();return;}'), 'Operational camera reader must stop when its view is removed');
+assert.ok(modules.includes('if(!video.isConnected||!field.isConnected){erpStopBarcode();return;}'), 'Stock camera reader must stop when its view or input is removed');
 new Function(profiles);
 new Function(hr);
 new Function(hrTime);
