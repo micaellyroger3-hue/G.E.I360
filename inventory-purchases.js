@@ -117,19 +117,31 @@
     if(!supplierId)return;(grouped[supplierId]??=[]).push({...it,unitCost:cheapest?.unitCost??it.cost});
    });
    const names=Object.keys(grouped);
-   if(!names.length){panel.hidden=false;panel.textContent='Adicione os itens ao pedido primeiro. A divisão usa o menor preço registrado; sem histórico, utiliza o fornecedor selecionado.';return}
-   panel.hidden=false;panel.innerHTML='<h4>Separação sugerida (não envia automaticamente)</h4>'+names.map(id=>{const s=suppliers.find(x=>x.value===id)?.textContent||'Fornecedor';const list=grouped[id];return '<article class="card"><b>'+esc(s)+'</b><ul>'+list.map(x=>'<li>'+esc(x.name)+' — '+x.quantity+' × '+cash(x.unitCost)+'</li>').join('')+'</ul><p>Total estimado: '+cash(list.reduce((n,x)=>n+x.quantity*x.unitCost,0))+'</p></article>'}).join('')+'<p class="muted">Revise preço, frete, prazo e pedido mínimo. O sistema não conhece condições comerciais que não foram cadastradas.</p>';
+   if(!names.length){panel.hidden=false;panel.textContent='Adicione os itens ao pedido primeiro. A divisão usa os preços registrados; sem histórico, utiliza o fornecedor selecionado.';return}
+   panel.hidden=false;
+   panel.innerHTML='<h4>Separação sugerida por fornecedor</h4>'+names.map(id=>{const s=suppliers.find(x=>x.value===id)?.textContent||'Fornecedor';const list=grouped[id];return '<article class="card"><b>'+esc(s)+'</b><ul>'+list.map(x=>'<li>'+esc(x.name)+' — '+x.quantity+' × '+cash(x.unitCost)+'</li>').join('')+'</ul><p>Total estimado: '+cash(list.reduce((n,x)=>n+x.quantity*x.unitCost,0))+'</p></article>'}).join('')+'<p class="muted">Os valores são referências de pedidos salvos, não cotações confirmadas. Revise preço, frete, prazo e pedido mínimo.</p><button type="button" id="geiPoCreateSplit">Criar rascunhos separados</button>';
+   document.getElementById('geiPoCreateSplit').onclick=()=>{
+    const existing=read('supplier-orders'),stamp=Date.now(),created=[];
+    names.forEach((id,index)=>{
+     const s=suppliers.find(x=>x.value===id),list=grouped[id];
+     const order={id:'local-split-'+stamp+'-'+index+'-'+Math.random().toString(36).slice(2,6),number:String(existing.length+index+1).padStart(4,'0'),supplierId:id,supplierName:s?.textContent||'Fornecedor',dueDate:'',notes:'Rascunho gerado pela divisão automática. Revisar preços, frete e prazo antes de enviar.',items:list.map(x=>({productId:x.productId,name:x.name,quantity:x.quantity,cost:Number(x.unitCost||0)})),total:list.reduce((n,x)=>n+x.quantity*Number(x.unitCost||0),0),status:'Rascunho',createdAt:new Date().toLocaleString('pt-BR')};
+     existing.push(order);created.push(order);
+    });
+    write('supplier-orders',existing);
+    panel.insertAdjacentHTML('beforeend','<p class="ok">'+created.length+' rascunho(s) separado(s) criado(s). Nada foi enviado ao fornecedor nem lançado no estoque.</p>');
+    if(typeof drafts==='function')drafts();
+   };
   };
   document.getElementById('geiPoPriceHistory').onclick=()=>{
    panel.hidden=false;const history=read('supplier-price-history');
-   panel.innerHTML='<h4>Comparação e histórico de preços</h4>'+(history.length?history.slice().reverse().map(p=>'<p>'+esc(p.productName)+' · '+esc(p.supplierName)+' · '+cash(p.unitCost)+' · '+new Date(p.date).toLocaleDateString('pt-BR')+'</p>').join(''):'<p class="muted">Os preços serão registrados ao salvar pedidos novos. Histórico antigo não é reconstruído.</p>');
+   panel.innerHTML='<h4>Preços informados em pedidos</h4><p class="muted">Referências digitadas em rascunhos ou pedidos salvos. Não são cotações verificadas nem necessariamente preços efetivamente pagos.</p>'+(history.length?history.slice().reverse().map(p=>'<p>'+esc(p.productName)+' · '+esc(p.supplierName)+' · '+cash(p.unitCost)+' · '+new Date(p.date).toLocaleDateString('pt-BR')+'</p>').join(''):'<p class="muted">Os preços serão registrados ao salvar pedidos novos. Histórico antigo não é reconstruído.</p>');
   };
   document.getElementById('geiPoReceiveCheck').onclick=()=>{
    const orders=read('supplier-orders');panel.hidden=false;
    panel.innerHTML='<h4>Conferência de recebimento</h4><p class="muted">Compare o pedido com o que chegou. Esta conferência é auxiliar e não baixa/entrada estoque automaticamente.</p><label>Pedido salvo neste aparelho</label><select id="geiReceiveOrder"><option value="">Selecione</option>'+orders.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.number)+' · '+esc(o.supplierName)+' · '+esc(o.status)+'</option>').join('')+'</select><div id="geiReceiveLines"></div><button type="button" id="geiReceiveSave">Guardar conferência</button>';
    const draw=()=>{const o=orders.find(x=>x.id===document.getElementById('geiReceiveOrder').value);const host=document.getElementById('geiReceiveLines');if(!o){host.innerHTML='';return}host.innerHTML=o.items.map((it,i)=>'<div class="field"><label>'+esc(it.name)+' — pedido: '+it.quantity+'</label><input type="number" min="0" step="0.001" data-received="'+i+'" placeholder="Quantidade recebida"></div>').join('')};
    document.getElementById('geiReceiveOrder').onchange=draw;
-   document.getElementById('geiReceiveSave').onclick=()=>{const o=orders.find(x=>x.id===document.getElementById('geiReceiveOrder').value);if(!o){alert('Selecione um pedido.');return}const received=[...panel.querySelectorAll('[data-received]')].map(el=>({item:o.items[Number(el.dataset.received)],received:Number(el.value||0)}));const result=received.map(x=>({productName:x.item.name,ordered:x.item.quantity,received:x.received,difference:x.received-x.item.quantity}));const history=read('receiving-checks');history.push({orderId:o.id,number:o.number,supplierName:o.supplierName,date:new Date().toISOString(),lines:result});write('receiving-checks',history);panel.insertAdjacentHTML('beforeend','<p><b>Conferência guardada.</b> Divergências: '+result.filter(x=>x.difference!==0).length+'. Registre a entrada pelo fluxo oficial de recebimento após revisar.</p>')};
+   document.getElementById('geiReceiveSave').onclick=()=>{const o=orders.find(x=>x.id===document.getElementById('geiReceiveOrder').value);if(!o){alert('Selecione um pedido.');return}const fields=[...panel.querySelectorAll('[data-received]')];if(!fields.length||fields.some(el=>el.value.trim()===''||!Number.isFinite(Number(el.value))||Number(el.value)<0)){alert('Informe a quantidade recebida de todos os itens. Use zero quando o item não chegou.');return}const received=fields.map(el=>({item:o.items[Number(el.dataset.received)],received:Number(el.value)}));const result=received.map(x=>({productName:x.item.name,ordered:x.item.quantity,received:x.received,difference:x.received-x.item.quantity}));const history=read('receiving-checks');history.push({orderId:o.id,number:o.number,supplierName:o.supplierName,date:new Date().toISOString(),lines:result});write('receiving-checks',history);panel.insertAdjacentHTML('beforeend','<p><b>Conferência guardada.</b> Divergências: '+result.filter(x=>x.difference!==0).length+'. Registre a entrada pelo fluxo oficial de recebimento após revisar.</p>')};
   };
  }
  function recordPriceHistory(){
