@@ -454,3 +454,11 @@ assert.ok(inventoryPurchases.includes('purchaseCompanyId!==currentCompany'), 'Te
 assert.ok(inventoryPurchases.includes('number:nextOrderNumber(existing)'), 'Split supplier drafts must receive sequential unique numbers');
 assert.ok(inventoryPurchases.includes("write('supplier-orders',existing);recordPriceHistory()"), 'Split supplier drafts must be included in price history');
 assert.ok(inventoryPurchases.includes("erpLoad('products')"), 'Replenishment suggestions must load products when the local inventory cache is empty');
+
+
+// Recebimento de compras: leitura sequencial por câmera/leitor sem lançar estoque automaticamente.
+assert.ok(inventoryPurchases.includes('geiReceiveCameraStart') && inventoryPurchases.includes('geiReceiveVideo'), 'Purchase receiving camera controls missing');
+assert.ok(inventoryPurchases.includes("erpStartOperationalCamera('geiReceiveVideo'"), 'Purchase receiving must reuse the managed operational camera lifecycle');
+assert.ok(inventoryPurchases.includes('item.productId') && inventoryPurchases.includes('p.barcode') && inventoryPurchases.includes('p.sku'), 'Purchase receiving barcode must resolve the ordered product by barcode or SKU');
+assert.ok(inventoryPurchases.includes("write('receiving-checks',history)"), 'Purchase receiving must persist its local confirmation history');
+assert.ok(inventoryPurchases.includes('O estoque oficial continua inalterado'), 'Purchase receiving must not claim automatic stock posting');
