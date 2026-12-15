@@ -1,5 +1,13 @@
 # Backup e restauração — G.E.I360
 
+## Atualização de estado — 15/12/2026
+
+- Projeto Supabase consultado: `mxikqdarqgatqoecfprg`, ativo/saudável, PostgreSQL 17.11.
+- Histórico remoto consultado agora: 60 migrations. A reconciliação local/remota segue pendente; ver `docs/MIGRATION_HISTORY_RECONCILIATION.md`.
+- Schema public: 45 tabelas base, RLS habilitado em todas as 45.
+- Não há evidência de dump lógico integral nem de restauração de ensaio em projeto separado. Também não há prova de cópia/restauração dos objetos do Storage e configurações Auth/Edge Functions.
+- Portanto, o gate de backup/restauração permanece **aberto**. Não fazer push/reset/repair de migrations em produção.
+
 ## Estado atual e limites do plano
 
 ## Gate obrigatório: reconciliação do histórico de migrations
