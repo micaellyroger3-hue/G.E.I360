@@ -107,7 +107,7 @@
  function supplierTools(){
   const card=document.getElementById('geiSupplierOrderCard');if(!card||card.dataset.soloReady)return;card.dataset.soloReady='1';
   document.getElementById('geiPoSave')?.addEventListener('click',()=>setTimeout(recordPriceHistory,0));
-  const toolbar=document.createElement('div');toolbar.className='toolbar';toolbar.innerHTML='<button type="button" class="alt" id="geiPoSplit">Dividir lista por fornecedor</button><button type="button" class="alt" id="geiPoPriceHistory">Histórico e comparação de preços</button><button type="button" class="alt" id="geiPoReceiveCheck">Conferir recebimento</button>';
+  const toolbar=document.createElement('div');toolbar.className='toolbar';toolbar.innerHTML='<button type="button" class="alt" id="geiPoSplit">Dividir lista por fornecedor</button><button type="button" class="alt" id="geiPoPriceHistory">Histórico e comparação de preços</button><button type="button" class="alt" id="geiPoReceiveCheck">Conferir recebimento</button><button type="button" class="alt" id="geiPoReceiveHistory">Histórico de conferências</button>';
   document.getElementById('geiPoItems')?.after(toolbar);
   const panel=document.createElement('div');panel.id='geiSupplierToolsPanel';panel.className='card';panel.hidden=true;toolbar.after(panel);
   const suppliers=[...card.querySelectorAll('#geiPoSupplier option')].filter(o=>o.value);
@@ -145,6 +145,11 @@
   document.getElementById('geiPoPriceHistory').onclick=()=>{
    panel.hidden=false;const history=read('supplier-price-history');
    panel.innerHTML='<h4>Preços informados em pedidos</h4><p class="muted">Referências digitadas em rascunhos ou pedidos salvos. Não são cotações verificadas nem necessariamente preços efetivamente pagos.</p>'+(history.length?history.slice().reverse().map(p=>'<p>'+esc(p.productName)+' · '+esc(p.supplierName)+' · '+cash(p.unitCost)+' · '+(Number.isNaN(new Date(p.date).getTime())?esc(p.date):new Date(p.date).toLocaleDateString('pt-BR'))+'</p>').join(''):'<p class="muted">Os preços serão registrados ao salvar pedidos novos. Histórico antigo não é reconstruído.</p>');
+  };
+  document.getElementById('geiPoReceiveHistory').onclick=()=>{
+   const checks=read('receiving-checks').slice().reverse();
+   panel.hidden=false;
+   panel.innerHTML='<h4>Histórico de conferências deste aparelho</h4>'+(checks.length?checks.map(check=>'<article class="card"><b>Pedido '+esc(check.number)+' · '+esc(check.supplierName)+'</b><p>'+new Date(check.date).toLocaleString('pt-BR')+' · '+check.lines.length+' item(ns) · '+check.lines.filter(line=>line.difference!==0).length+' divergência(s)</p><details><summary>Ver quantidades conferidas</summary><ul>'+check.lines.map(line=>'<li>'+esc(line.productName)+': pedido '+line.ordered+', recebido '+line.received+', diferença '+line.difference+'</li>').join('')+'</ul></details></article>').join(''):'<p class="muted">Nenhuma conferência salva neste aparelho.</p>');
   };
   document.getElementById('geiPoReceiveCheck').onclick=()=>{
    const orders=read('supplier-orders');panel.hidden=false;
