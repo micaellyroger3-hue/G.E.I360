@@ -7,6 +7,7 @@ const profiles = fs.readFileSync('business-profiles.js', 'utf8');
 const hr = fs.readFileSync('hr.js', 'utf8');
 const hrTime = fs.readFileSync('hr-time.js', 'utf8');
 const hrTimeCompliance = fs.readFileSync('hr-time-compliance.js', 'utf8');
+const inventoryPurchases = fs.readFileSync('inventory-purchases.js', 'utf8');
 const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
 const worker = fs.readFileSync('sw.js', 'utf8');
 const inviteFunction = fs.readFileSync('supabase/functions/invite-company-member/index.ts', 'utf8');
@@ -17,6 +18,9 @@ new Function(profiles);
 new Function(hr);
 new Function(hrTime);
 new Function(hrTimeCompliance);
+new Function(inventoryPurchases);
+assert.ok(modules.includes('if(!video.isConnected){stopCamera();return;}'), 'Operational camera reader must stop when its view is removed');
+assert.ok(modules.includes('if(!video.isConnected||!field.isConnected){erpStopBarcode();return;}'), 'Stock camera reader must stop when its view or input is removed');
 const inlineScripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1]).filter(source => source.trim());
 assert.ok(inlineScripts.length > 0, 'index.html must contain application scripts');
@@ -433,3 +437,20 @@ assert.ok(bundleIndexesSql.includes('product_bundle_items_parent_product_idx') &
 assert.ok(modules.includes('gei-bundle-manager') && modules.includes('bundleAvailable') && modules.includes('product_bundle_items'), 'Product screen and POS must manage and calculate combo components');
 assert.ok(modules.includes("item.quantity+1<=bundleAvailable(product)") && modules.includes("!p.is_bundle&&Number(p.stock_quantity"), 'Cart quantity controls and stock alerts must use physical component stock');
 assert.equal(modules.split("if(page==='categories'&&!options.readOnly)").length - 1, 1, 'Category preset panel must not be duplicated');
+
+
+// Regressões do inventário móvel e pedidos locais da PR #103.
+const inventoryAssetVersion = html.match(/inventory-purchases\.js\?v=([^"']+)/)?.[1];
+assert.ok(inventoryAssetVersion, 'Versioned inventory-purchases.js asset missing');
+assert.ok(worker.includes('./inventory-purchases.js?v=' + inventoryAssetVersion), 'Service worker must cache the current inventory module version');
+assert.ok(inventoryPurchases.includes("const date=()=>new Date().toISOString()"), 'Local order dates must be stored as ISO timestamps');
+assert.ok(inventoryPurchases.includes('displayDate(order.createdAt)'), 'Local order dates must be rendered safely');
+assert.ok(inventoryPurchases.includes('let order=activeOrderId?rows.find'), 'Saving or sharing an existing draft must update it instead of duplicating it');
+assert.ok(inventoryPurchases.includes('data-po-edit'), 'Saved local purchase drafts must be editable');
+assert.ok(inventoryPurchases.includes('order.versions.push') && inventoryPurchases.includes('Histórico de versões'), 'Editing local purchase drafts must preserve and display prior versions');
+assert.ok(inventoryPurchases.includes('Recebido (conferido manualmente)'), 'Manual receiving status must not imply automatic stock posting');
+assert.ok(inventoryPurchases.includes('Não foi possível copiar automaticamente'), 'Clipboard failures must be reported to the user');
+assert.ok(inventoryPurchases.includes('purchaseCompanyId!==currentCompany'), 'Temporary purchase items must reset when the selected company changes');
+assert.ok(inventoryPurchases.includes('number:nextOrderNumber(existing)'), 'Split supplier drafts must receive sequential unique numbers');
+assert.ok(inventoryPurchases.includes("write('supplier-orders',existing);recordPriceHistory()"), 'Split supplier drafts must be included in price history');
+assert.ok(inventoryPurchases.includes("erpLoad('products')"), 'Replenishment suggestions must load products when the local inventory cache is empty');

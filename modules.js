@@ -220,7 +220,8 @@ async function erpStartOperationalCamera(videoId,statusId,startButtonId,stopButt
    status.textContent='Aponte a câmera para o código de barras.';
    let busy=false,lastCode='',lastSeenAt=0;
    erpBarcodeTimer=setInterval(async()=>{
-    if(busy||!video.isConnected||video.readyState<2)return;
+    if(!video.isConnected){stopCamera();return;}
+    if(busy||video.readyState<2)return;
     busy=true;
     try{
      const found=await detector.detect(video),value=found?.[0]?.rawValue?String(found[0].rawValue).trim():'',now=Date.now();
@@ -276,7 +277,8 @@ async function erpInitBarcode(){
    status.textContent='Aponte a câmera para o código.';
    let scanning=false;
    erpBarcodeTimer=setInterval(async()=>{
-    if(scanning||!video.isConnected||video.readyState<2)return;
+    if(!video.isConnected||!field.isConnected){erpStopBarcode();return;}
+    if(scanning||video.readyState<2)return;
     scanning=true;
     try{
      const found=await detector.detect(video);
