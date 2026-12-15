@@ -466,3 +466,6 @@ assert.ok(inventoryPurchases.includes('O estoque oficial continua inalterado'), 
 assert.ok(modules.includes('const accepted=await onCode(value)'), 'Operational camera must await asynchronous barcode validation before confirming a scan');
 
 assert.ok(inventoryPurchases.includes('geiPoReceiveHistory') && inventoryPurchases.includes('Histórico de conferências deste aparelho'), 'Purchase receiving checks must be reviewable from local history');
+
+assert.ok(inventoryPurchases.includes("selectedOrder()?.id!==order.id"), 'Delayed barcode lookups must not update a different selected purchase order');
+assert.ok(inventoryPurchases.includes("#geiReceiveItemLines [data-received="), 'Purchase barcode updates must target only the active receiving item list');
