@@ -71,3 +71,70 @@
  const originalSetPage=window.setPage;
  if(typeof originalSetPage==='function')window.setPage=async function(page){await originalSetPage(page);if(page==='purchases')enhancePurchases();if(page==='stock')enhanceInventory()};
 })();
+
+
+/* G.E.I360 — recursos para operação solo (fase local, sem alterar saldos oficiais). */
+(function(){
+ 'use strict';
+ const read=(k)=>{try{return JSON.parse(localStorage.getItem('gei360:'+k+':'+String(window.companyId||''))||'[]')}catch(_){return []}};
+ const write=(k,v)=>localStorage.setItem('gei360:'+k+':'+String(window.companyId||''),JSON.stringify(v));
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const cash=n=>'R$ '+Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ function inventoryHistory(){
+  const card=document.getElementById('geiInventoryCard'); if(!card||card.dataset.historyReady)return;card.dataset.historyReady='1';
+  const bar=document.createElement('div');bar.className='toolbar';bar.innerHTML='<button type="button" id="geiInvSaveHistory">Guardar fechamento da contagem</button><button type="button" class="alt" id="geiInvHistoryToggle">Ver histórico</button>';
+  const reset=document.getElementById('geiInvReset');reset?.parentNode.insertBefore(bar,reset);
+  const panel=document.createElement('div');panel.id='geiInvHistoryPanel';panel.hidden=true;bar.after(panel);
+  document.getElementById('geiInvSaveHistory').onclick=()=>{
+   const products=read('inventory-products'),state=read('inventory-count');const counts=state?.counts||{};
+   const rows=products.filter(p=>counts[p.id]!==undefined).map(p=>({productId:p.id,name:p.name,system:Number(p.stock_quantity||0),counted:Number(counts[p.id]),difference:Number(counts[p.id])-Number(p.stock_quantity||0)}));
+   if(!rows.length){alert('Faça pelo menos uma contagem antes de guardar.');return}
+   const history=read('inventory-history');history.push({id:'inv-'+Date.now(),createdAt:new Date().toISOString(),companyId:String(window.companyId||''),items:rows,divergences:rows.filter(x=>x.difference!==0).length});write('inventory-history',history);
+   document.getElementById('geiInvStatus').textContent='Fechamento guardado no histórico deste aparelho. O estoque oficial não foi alterado.';
+  };
+  document.getElementById('geiInvHistoryToggle').onclick=()=>{panel.hidden=!panel.hidden;const h=read('inventory-history');panel.innerHTML='<h4>Histórico de inventários deste aparelho</h4>'+(h.length?h.slice().reverse().map(x=>'<article class="card"><b>'+new Date(x.createdAt).toLocaleString('pt-BR')+'</b><p>'+x.items.length+' produtos contados · '+x.divergences+' divergências</p><details><summary>Ver diferenças</summary><ul>'+x.items.filter(i=>i.difference!==0).map(i=>'<li>'+esc(i.name)+': '+i.difference+'</li>').join('')+'</ul></details></article>').join(''):'<p class="muted">Nenhum fechamento guardado.</p>')};
+ }
+ function supplierTools(){
+  const card=document.getElementById('geiSupplierOrderCard');if(!card||card.dataset.soloReady)return;card.dataset.soloReady='1';
+  const toolbar=document.createElement('div');toolbar.className='toolbar';toolbar.innerHTML='<button type="button" class="alt" id="geiPoSplit">Dividir lista por fornecedor</button><button type="button" class="alt" id="geiPoPriceHistory">Histórico e comparação de preços</button><button type="button" class="alt" id="geiPoReceiveCheck">Conferir recebimento</button>';
+  document.getElementById('geiPoItems')?.after(toolbar);
+  const panel=document.createElement('div');panel.id='geiSupplierToolsPanel';panel.className='card';panel.hidden=true;toolbar.after(panel);
+  const suppliers=[...card.querySelectorAll('#geiPoSupplier option')].filter(o=>o.value);
+  const products=read('inventory-products');
+  const prices=read('supplier-price-history');
+  document.getElementById('geiPoSplit').onclick=()=>{
+   const items=[...document.querySelectorAll('#geiPoItems tbody tr')];
+   const rows=items.length?items:[];
+   const source=(window.__geiPurchaseItems||[]);
+   const selected=source.length?source:[];
+   const grouped={};
+   selected.forEach(it=>{
+    const candidates=prices.filter(p=>p.productId===it.productId);
+    const cheapest=candidates.sort((a,b)=>a.unitCost-b.unitCost)[0];
+    const supplierId=cheapest?.supplierId||document.getElementById('geiPoSupplier').value;
+    if(!supplierId)return;(grouped[supplierId]??=[]).push({...it,unitCost:cheapest?.unitCost??it.cost});
+   });
+   const names=Object.keys(grouped);
+   if(!names.length){panel.hidden=false;panel.textContent='Adicione os itens ao pedido primeiro. A divisão usa o menor preço registrado; sem histórico, utiliza o fornecedor selecionado.';return}
+   panel.hidden=false;panel.innerHTML='<h4>Separação sugerida (não envia automaticamente)</h4>'+names.map(id=>{const s=suppliers.find(x=>x.value===id)?.textContent||'Fornecedor';const list=grouped[id];return '<article class="card"><b>'+esc(s)+'</b><ul>'+list.map(x=>'<li>'+esc(x.name)+' — '+x.quantity+' × '+cash(x.unitCost)+'</li>').join('')+'</ul><p>Total estimado: '+cash(list.reduce((n,x)=>n+x.quantity*x.unitCost,0))+'</p></article>'}).join('')+'<p class="muted">Revise preço, frete, prazo e pedido mínimo. O sistema não conhece condições comerciais que não foram cadastradas.</p>';
+  };
+  document.getElementById('geiPoPriceHistory').onclick=()=>{
+   panel.hidden=false;const history=read('supplier-price-history');
+   panel.innerHTML='<h4>Comparação e histórico de preços</h4>'+(history.length?history.slice().reverse().map(p=>'<p>'+esc(p.productName)+' · '+esc(p.supplierName)+' · '+cash(p.unitCost)+' · '+new Date(p.date).toLocaleDateString('pt-BR')+'</p>').join(''):'<p class="muted">Os preços serão registrados ao salvar pedidos novos. Histórico antigo não é reconstruído.</p>');
+  };
+  document.getElementById('geiPoReceiveCheck').onclick=()=>{
+   const orders=read('supplier-orders');panel.hidden=false;
+   panel.innerHTML='<h4>Conferência de recebimento</h4><p class="muted">Compare o pedido com o que chegou. Esta conferência é auxiliar e não baixa/entrada estoque automaticamente.</p><label>Pedido salvo neste aparelho</label><select id="geiReceiveOrder"><option value="">Selecione</option>'+orders.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.number)+' · '+esc(o.supplierName)+' · '+esc(o.status)+'</option>').join('')+'</select><div id="geiReceiveLines"></div><button type="button" id="geiReceiveSave">Guardar conferência</button>';
+   const draw=()=>{const o=orders.find(x=>x.id===document.getElementById('geiReceiveOrder').value);const host=document.getElementById('geiReceiveLines');if(!o){host.innerHTML='';return}host.innerHTML=o.items.map((it,i)=>'<div class="field"><label>'+esc(it.name)+' — pedido: '+it.quantity+'</label><input type="number" min="0" step="0.001" data-received="'+i+'" placeholder="Quantidade recebida"></div>').join('')};
+   document.getElementById('geiReceiveOrder').onchange=draw;
+   document.getElementById('geiReceiveSave').onclick=()=>{const o=orders.find(x=>x.id===document.getElementById('geiReceiveOrder').value);if(!o){alert('Selecione um pedido.');return}const received=[...panel.querySelectorAll('[data-received]')].map(el=>({item:o.items[Number(el.dataset.received)],received:Number(el.value||0)}));const result=received.map(x=>({productName:x.item.name,ordered:x.item.quantity,received:x.received,difference:x.received-x.item.quantity}));const history=read('receiving-checks');history.push({orderId:o.id,number:o.number,supplierName:o.supplierName,date:new Date().toISOString(),lines:result});write('receiving-checks',history);panel.insertAdjacentHTML('beforeend','<p><b>Conferência guardada.</b> Divergências: '+result.filter(x=>x.difference!==0).length+'. Registre a entrada pelo fluxo oficial de recebimento após revisar.</p>')};
+  };
+ }
+ function recordPriceHistory(){
+  const drafts=read('supplier-orders'),history=read('supplier-price-history'),known=new Set(history.map(x=>x.orderItemKey));
+  let changed=false;drafts.forEach(o=>(o.items||[]).forEach(it=>{const key=o.id+':'+it.productId;if(known.has(key))return;history.push({orderItemKey:key,productId:it.productId,productName:it.name,supplierId:o.supplierId,supplierName:o.supplierName,unitCost:Number(it.cost||it.unitCost||0),date:o.createdAt||new Date().toISOString()});changed=true}));
+  if(changed)write('supplier-price-history',history);
+ }
+ const prior=window.setPage;
+ if(typeof prior==='function')window.setPage=async function(page){const result=await prior.apply(this,arguments);if(page==='stock')setTimeout(inventoryHistory,0);if(page==='purchases')setTimeout(()=>{supplierTools();recordPriceHistory()},0);return result};
+})();
