@@ -1,5 +1,13 @@
 # Reconciliação do histórico de migrations — G.E.I360
 
+## Rechecagem do estado remoto — 15/12/2026
+
+A consulta somente leitura ao projeto Supabase em 15/12/2026 retornou **60 versões remotas** em `supabase_migrations.schema_migrations` / `list_migrations`. Este número substitui os 36 registros do retrato histórico de 23/11 e os 58 informados na descrição da PR #48 em 03/12. O número atual de arquivos SQL locais não foi recontado nesta rechecagem; portanto, não declarar a reconciliação concluída nem presumir equivalência de nomes/timestamps.
+
+A PR #48 permanece aberta/em rascunho e sua descrição registra uma falha do workflow de branch por versão desatualizada do validador. A validação da branch `main` passou, mas isso não prova que a matriz histórica da PR #48 esteja reconciliada.
+
+**Bloqueio mantido:** sem backup lógico integral, cópia de Storage/Auth/Edge Functions e restauração de ensaio comprovada, não executar `supabase db push`, `supabase db reset --linked` ou `supabase migration repair`. Preservar as tabelas e histórico de produção.
+
 **Auditoria somente leitura em 23/11/2026. Não executar reparo ainda.**
 
 ## Resumo
