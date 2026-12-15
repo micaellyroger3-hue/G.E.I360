@@ -166,12 +166,19 @@
       try{const loaded=await erpLoad('products');catalog=(loaded||[]).filter(p=>p.active).map(p=>({id:p.id,name:p.name,barcode:p.barcode,sku:p.sku}));write('inventory-products',catalog)}
       catch(error){document.getElementById('geiReceiveStatus').textContent='Não foi possível consultar o cadastro. Use a quantidade manual: '+error.message;return false}
      }
+     // A consulta pode terminar depois que o usuário troca o pedido selecionado.
+     // Nunca aplicar uma leitura atrasada em campos de outro pedido.
+     if(selectedOrder()?.id!==order.id){
+      const status=document.getElementById('geiReceiveStatus');
+      if(status)status.textContent='Leitura descartada: o pedido selecionado mudou durante a consulta.';
+      return false;
+     }
      const product=catalog.find(p=>String(p.barcode||'').trim()===code||String(p.sku||'').trim().toLocaleLowerCase('pt-BR')===code.toLocaleLowerCase('pt-BR'));
      if(!product){document.getElementById('geiReceiveStatus').textContent='Código '+code+' não encontrado no cadastro desta empresa.';return false}
      const index=order.items.findIndex(item=>String(item.productId)===String(product.id));
      if(index<0){document.getElementById('geiReceiveStatus').textContent=product.name+' não pertence a este pedido.';return false}
-     const field=document.querySelector('[data-received="'+index+'"]');
-     if(!field)return false;
+     const field=document.querySelector('#geiReceiveItemLines [data-received="'+index+'"]');
+     if(!field||!field.isConnected)return false;
      field.value=String(Number(field.value||0)+1);
      document.getElementById('geiReceiveStatus').textContent=product.name+' — recebido na conferência: '+field.value;
      return true;
