@@ -469,3 +469,7 @@ assert.ok(inventoryPurchases.includes('geiPoReceiveHistory') && inventoryPurchas
 
 assert.ok(inventoryPurchases.includes("selectedOrder()?.id!==order.id"), 'Delayed barcode lookups must not update a different selected purchase order');
 assert.ok(inventoryPurchases.includes("#geiReceiveItemLines [data-received="), 'Purchase barcode updates must target only the active receiving item list');
+
+assert.ok(inventoryPurchases.includes("Array.isArray(check.lines)?check.lines.filter"), 'Receiving history must tolerate missing or malformed line arrays');
+assert.ok(inventoryPurchases.includes("Number.isFinite(Number(line.difference))"), 'Receiving history must validate numeric differences before counting');
+assert.ok(inventoryPurchases.includes("const quantity=value=>Number.isFinite(Number(value))"), 'Receiving history must safely format quantities from local storage');
