@@ -7,6 +7,7 @@ const profiles = fs.readFileSync('business-profiles.js', 'utf8');
 const hr = fs.readFileSync('hr.js', 'utf8');
 const hrTime = fs.readFileSync('hr-time.js', 'utf8');
 const hrTimeCompliance = fs.readFileSync('hr-time-compliance.js', 'utf8');
+const soloPdv = fs.readFileSync('solo-pdv-quick-checkout.js', 'utf8');
 const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
 const worker = fs.readFileSync('sw.js', 'utf8');
 const hasCurrentShellCacheVersion = /const CACHE_NAME = 'gei360-shell-v[0-9]+'/.test(worker);
@@ -18,6 +19,7 @@ new Function(profiles);
 new Function(hr);
 new Function(hrTime);
 new Function(hrTimeCompliance);
+new Function(soloPdv);
 const inlineScripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1]).filter(source => source.trim());
 assert.ok(inlineScripts.length > 0, 'index.html must contain application scripts');
@@ -431,3 +433,7 @@ assert.ok(bundleIndexesSql.includes('product_bundle_items_parent_product_idx') &
 assert.ok(modules.includes('gei-bundle-manager') && modules.includes('bundleAvailable') && modules.includes('product_bundle_items'), 'Product screen and POS must manage and calculate combo components');
 assert.ok(modules.includes("item.quantity+1<=bundleAvailable(product)") && modules.includes("!p.is_bundle&&Number(p.stock_quantity"), 'Cart quantity controls and stock alerts must use physical component stock');
 assert.equal(modules.split("if(page==='categories'&&!options.readOnly)").length - 1, 1, 'Category preset panel must not be duplicated');
+
+
+// Regressão: o módulo novo deve ser analisado e seus assets devem estar referenciados no HTML.
+assert.ok(html.includes('solo-pdv-quick-checkout.js?v=20261203-01') && html.includes('solo-pdv-quick-checkout.css?v=20261203-01'), 'Solo PDV assets must be loaded');
