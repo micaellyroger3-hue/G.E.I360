@@ -464,3 +464,5 @@ assert.ok(inventoryPurchases.includes("write('receiving-checks',history)"), 'Pur
 assert.ok(inventoryPurchases.includes('O estoque oficial continua inalterado'), 'Purchase receiving must not claim automatic stock posting');
 
 assert.ok(modules.includes('const accepted=await onCode(value)'), 'Operational camera must await asynchronous barcode validation before confirming a scan');
+
+assert.ok(inventoryPurchases.includes('geiPoReceiveHistory') && inventoryPurchases.includes('Histórico de conferências deste aparelho'), 'Purchase receiving checks must be reviewable from local history');
