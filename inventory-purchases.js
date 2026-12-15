@@ -129,7 +129,8 @@
     });
     write('supplier-orders',existing);
     panel.insertAdjacentHTML('beforeend','<p class="ok">'+created.length+' rascunho(s) separado(s) criado(s). Nada foi enviado ao fornecedor nem lançado no estoque.</p>');
-    if(typeof drafts==='function')drafts();
+    const draftHost=document.getElementById('geiPoDrafts');
+    if(draftHost)draftHost.innerHTML='<h4>Pedidos e rascunhos deste aparelho</h4>'+existing.slice().reverse().map(o=>'<article class="card"><b>Pedido local '+esc(o.number)+'</b><p>'+esc(o.supplierName)+' · '+esc(o.status)+' · '+esc(o.createdAt)+'</p><p>'+o.items.length+' item(ns) · '+cash(o.total)+'</p></article>').join('');
    };
   };
   document.getElementById('geiPoPriceHistory').onclick=()=>{
@@ -150,5 +151,19 @@
   if(changed)write('supplier-price-history',history);
  }
  const prior=window.setPage;
- if(typeof prior==='function')window.setPage=async function(page){const result=await prior.apply(this,arguments);if(page==='stock')setTimeout(inventoryHistory,0);if(page==='purchases')setTimeout(()=>{supplierTools();recordPriceHistory()},0);return result};
+ if(typeof prior==='function')window.setPage=async function(page){
+  const result=await prior.apply(this,arguments);
+  if(page==='purchases')setTimeout(()=>{supplierTools();recordPriceHistory()},0);
+  if(page==='stock'){
+   const host=document.getElementById('stockTable');
+   if(host&&!document.getElementById('geiInventoryCard')){
+    const observer=new MutationObserver(()=>{
+     if(document.getElementById('geiInventoryCard')){observer.disconnect();inventoryHistory()}
+    });
+    observer.observe(host.parentNode||host,{childList:true,subtree:true});
+    setTimeout(()=>{if(document.getElementById('geiInventoryCard')){observer.disconnect();inventoryHistory()}},1500);
+   }else inventoryHistory();
+  }
+  return result
+ };
 })();
