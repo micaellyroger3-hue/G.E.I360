@@ -76,8 +76,9 @@
 /* G.E.I360 — recursos para operação solo (fase local, sem alterar saldos oficiais). */
 (function(){
  'use strict';
- const read=(k)=>{try{return JSON.parse(localStorage.getItem('gei360:'+k+':'+String(window.companyId||''))||'[]')}catch(_){return []}};
- const write=(k,v)=>localStorage.setItem('gei360:'+k+':'+String(window.companyId||''),JSON.stringify(v));
+ const companyKey=()=>String(typeof companyId!=='undefined'&&companyId?companyId:'');
+ const read=(k)=>{try{return JSON.parse(localStorage.getItem('gei360:'+k+':'+companyKey())||'[]')}catch(_){return []}};
+ const write=(k,v)=>localStorage.setItem('gei360:'+k+':'+companyKey(),JSON.stringify(v));
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const cash=n=>'R$ '+Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
  function inventoryHistory(){
@@ -89,7 +90,7 @@
    const products=read('inventory-products'),state=read('inventory-count');const counts=state?.counts||{};
    const rows=products.filter(p=>counts[p.id]!==undefined).map(p=>({productId:p.id,name:p.name,system:Number(p.stock_quantity||0),counted:Number(counts[p.id]),difference:Number(counts[p.id])-Number(p.stock_quantity||0)}));
    if(!rows.length){alert('Faça pelo menos uma contagem antes de guardar.');return}
-   const history=read('inventory-history');history.push({id:'inv-'+Date.now(),createdAt:new Date().toISOString(),companyId:String(window.companyId||''),items:rows,divergences:rows.filter(x=>x.difference!==0).length});write('inventory-history',history);
+   const history=read('inventory-history');history.push({id:'inv-'+Date.now(),createdAt:new Date().toISOString(),companyId:companyKey(),items:rows,divergences:rows.filter(x=>x.difference!==0).length});write('inventory-history',history);
    document.getElementById('geiInvStatus').textContent='Fechamento guardado no histórico deste aparelho. O estoque oficial não foi alterado.';
   };
   document.getElementById('geiInvHistoryToggle').onclick=()=>{panel.hidden=!panel.hidden;const h=read('inventory-history');panel.innerHTML='<h4>Histórico de inventários deste aparelho</h4>'+(h.length?h.slice().reverse().map(x=>'<article class="card"><b>'+new Date(x.createdAt).toLocaleString('pt-BR')+'</b><p>'+x.items.length+' produtos contados · '+x.divergences+' divergências</p><details><summary>Ver diferenças</summary><ul>'+x.items.filter(i=>i.difference!==0).map(i=>'<li>'+esc(i.name)+': '+i.difference+'</li>').join('')+'</ul></details></article>').join(''):'<p class="muted">Nenhum fechamento guardado.</p>')};
@@ -102,7 +103,7 @@
   const panel=document.createElement('div');panel.id='geiSupplierToolsPanel';panel.className='card';panel.hidden=true;toolbar.after(panel);
   const suppliers=[...card.querySelectorAll('#geiPoSupplier option')].filter(o=>o.value);
   const products=read('inventory-products');
-  const prices=read('supplier-price-history');
+  
   document.getElementById('geiPoSplit').onclick=()=>{
    const items=[...document.querySelectorAll('#geiPoItems tbody tr')];
    const rows=items.length?items:[];
@@ -110,7 +111,7 @@
    const selected=source.length?source:[];
    const grouped={};
    selected.forEach(it=>{
-    const candidates=prices.filter(p=>p.productId===it.productId);
+    const candidates=read('supplier-price-history').filter(p=>p.productId===it.productId);
     const cheapest=candidates.sort((a,b)=>a.unitCost-b.unitCost)[0];
     const supplierId=cheapest?.supplierId||document.getElementById('geiPoSupplier').value;
     if(!supplierId)return;(grouped[supplierId]??=[]).push({...it,unitCost:cheapest?.unitCost??it.cost});
