@@ -19,6 +19,8 @@ new Function(hr);
 new Function(hrTime);
 new Function(hrTimeCompliance);
 new Function(inventoryPurchases);
+assert.ok(modules.includes('if(!video.isConnected){stopCamera();return;}'), 'Operational camera reader must stop when its view is removed');
+assert.ok(modules.includes('if(!video.isConnected||!field.isConnected){erpStopBarcode();return;}'), 'Stock camera reader must stop when its view or input is removed');
 const inlineScripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1]).filter(source => source.trim());
 assert.ok(inlineScripts.length > 0, 'index.html must contain application scripts');
