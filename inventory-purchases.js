@@ -147,9 +147,15 @@
    panel.innerHTML='<h4>Preços informados em pedidos</h4><p class="muted">Referências digitadas em rascunhos ou pedidos salvos. Não são cotações verificadas nem necessariamente preços efetivamente pagos.</p>'+(history.length?history.slice().reverse().map(p=>'<p>'+esc(p.productName)+' · '+esc(p.supplierName)+' · '+cash(p.unitCost)+' · '+(Number.isNaN(new Date(p.date).getTime())?esc(p.date):new Date(p.date).toLocaleDateString('pt-BR'))+'</p>').join(''):'<p class="muted">Os preços serão registrados ao salvar pedidos novos. Histórico antigo não é reconstruído.</p>');
   };
   document.getElementById('geiPoReceiveHistory').onclick=()=>{
-   const checks=read('receiving-checks').slice().reverse();
+   const checks=read('receiving-checks').filter(check=>check&&typeof check==='object'&&!Array.isArray(check)).slice().reverse();
+   const quantity=value=>Number.isFinite(Number(value))?esc(Number(value)):'—';
+   const dateLabel=value=>{const parsed=new Date(value);return Number.isNaN(parsed.getTime())?'Data inválida':esc(parsed.toLocaleString('pt-BR'))};
    panel.hidden=false;
-   panel.innerHTML='<h4>Histórico de conferências deste aparelho</h4>'+(checks.length?checks.map(check=>'<article class="card"><b>Pedido '+esc(check.number)+' · '+esc(check.supplierName)+'</b><p>'+new Date(check.date).toLocaleString('pt-BR')+' · '+check.lines.length+' item(ns) · '+check.lines.filter(line=>line.difference!==0).length+' divergência(s)</p><details><summary>Ver quantidades conferidas</summary><ul>'+check.lines.map(line=>'<li>'+esc(line.productName)+': pedido '+line.ordered+', recebido '+line.received+', diferença '+line.difference+'</li>').join('')+'</ul></details></article>').join(''):'<p class="muted">Nenhuma conferência salva neste aparelho.</p>');
+   panel.innerHTML='<h4>Histórico de conferências deste aparelho</h4>'+(checks.length?checks.map(check=>{
+    const lines=Array.isArray(check.lines)?check.lines.filter(line=>line&&typeof line==='object'&&!Array.isArray(line)):[];
+    const differences=lines.filter(line=>Number.isFinite(Number(line.difference))&&Number(line.difference)!==0).length;
+    return '<article class="card"><b>Pedido '+esc(check.number)+' · '+esc(check.supplierName)+'</b><p>'+dateLabel(check.date)+' · '+lines.length+' item(ns) · '+differences+' divergência(s)</p><details><summary>Ver quantidades conferidas</summary><ul>'+lines.map(line=>'<li>'+esc(line.productName)+': pedido '+quantity(line.ordered)+', recebido '+quantity(line.received)+', diferença '+quantity(line.difference)+'</li>').join('')+'</ul></details></article>';
+   }).join(''):'<p class="muted">Nenhuma conferência salva neste aparelho.</p>');
   };
   document.getElementById('geiPoReceiveCheck').onclick=()=>{
    const orders=read('supplier-orders');panel.hidden=false;
