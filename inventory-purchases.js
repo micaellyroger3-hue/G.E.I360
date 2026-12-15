@@ -43,7 +43,7 @@
   $('geiPoAdd').onclick=()=>{const id=$('geiPoProduct').value,option=$('geiPoProduct').selectedOptions[0],qty=Number($('geiPoQty').value),cost=Number($('geiPoCost').value);if(!id||!Number.isFinite(qty)||qty<=0||!Number.isFinite(cost)||cost<0){$('geiPoStatus').textContent='Confira produto, quantidade e custo.';return}const existing=purchaseItems.find(x=>x.productId===id);if(existing){existing.quantity+=qty;existing.cost=cost}else purchaseItems.push({productId:id,name:option.textContent.split(' — ')[0],quantity:qty,cost});drawItems()};
   $('geiPoImportCount').onclick=async()=>{try{let products=read('inventory-products');if(!products.length){const loaded=await erpLoad('products');products=(loaded||[]).filter(p=>p.active).map(p=>({id:p.id,name:p.name,min_stock:Number(p.min_stock||0),cost_price:Number(p.cost_price||0),stock_quantity:Number(p.stock_quantity||0),barcode:p.barcode,sku:p.sku,category:p.category||''}));write('inventory-products',products)}const count=read('inventory-count');let added=0;Object.entries(count.counts||{}).forEach(([id,value])=>{const p=products.find(x=>x.id===id);if(!p||value===''||value===null)return;const need=Math.max(0,Number(p.min_stock||0)-Number(value));if(need>0){const existing=purchaseItems.find(x=>x.productId===id);if(existing)existing.quantity=Math.max(existing.quantity,need);else purchaseItems.push({productId:id,name:p.name,quantity:need,cost:Number(p.cost_price||0)});added++}});drawItems();$('geiPoStatus').textContent=added+' produto(s) com necessidade de reposição importados. Revise quantidades e custos antes de salvar.'}catch(error){$('geiPoStatus').textContent='Não foi possível importar a sugestão: '+error.message}};
   function productsFromForm(){return [...form.querySelectorAll('select[name="product_id"] option')].filter(o=>o.value).map(o=>({id:o.value,name:o.textContent.split(' — ')[0]})).map(x=>{const count=read('inventory-products').find(p=>p.id===x.id);return count||x})}
-  const save=()=>{const supplierId=$('geiPoSupplier').value,supplierName=$('geiPoSupplier').selectedOptions[0]?.textContent||'';if(!supplierId){$('geiPoStatus').textContent='Selecione um fornecedor antes de salvar.';return null}if(!purchaseItems.length){$('geiPoStatus').textContent='Adicione pelo menos um produto.';return null}const rows=read('supplier-orders');let order=activeOrderId?rows.find(item=>item.id===activeOrderId):null;const values={supplierId,supplierName,dueDate:$('geiPoDue').value,notes:$('geiPoNotes').value,items:purchaseItems.map(x=>({...x})),total:purchaseItems.reduce((n,x)=>n+x.quantity*x.cost,0),updatedAt:date()};if(order){const priorVersion=Number(order.version||1);order.versions=Array.isArray(order.versions)?order.versions:[];order.versions.push({version:priorVersion,savedAt:order.updatedAt||order.createdAt||date(),supplierId:order.supplierId,supplierName:order.supplierName,dueDate:order.dueDate,notes:order.notes,items:(order.items||[]).map(item=>({...item})),total:Number(order.total||0),status:order.status});order.version=priorVersion+1;Object.assign(order,values)}else{order={id:'local-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),number:nextOrderNumber(rows),...values,status:'Rascunho',version:1,versions:[],createdAt:date()};rows.push(order);activeOrderId=order.id;}write('supplier-orders',rows);$('geiPoStatus').textContent='Rascunho salvo neste aparelho. Para compartilhar, use WhatsApp ou e-mail.';drafts();return order};
+  const save=()=>{let unchanged=false;const supplierId=$('geiPoSupplier').value,supplierName=$('geiPoSupplier').selectedOptions[0]?.textContent||'';if(!supplierId){$('geiPoStatus').textContent='Selecione um fornecedor antes de salvar.';return null}if(!purchaseItems.length){$('geiPoStatus').textContent='Adicione pelo menos um produto.';return null}const rows=read('supplier-orders');let order=activeOrderId?rows.find(item=>item.id===activeOrderId):null;const values={supplierId,supplierName,dueDate:$('geiPoDue').value,notes:$('geiPoNotes').value,items:purchaseItems.map(x=>({...x})),total:purchaseItems.reduce((n,x)=>n+x.quantity*x.cost,0),updatedAt:date()};if(order){const comparable=fields=>({supplierId:fields.supplierId,supplierName:fields.supplierName,dueDate:fields.dueDate||'',notes:fields.notes||'',items:(fields.items||[]).map(item=>({productId:item.productId,name:item.name,quantity:Number(item.quantity),cost:Number(item.cost)})),total:Number(fields.total||0)});const changed=JSON.stringify(comparable(order))!==JSON.stringify(comparable(values));if(changed){const priorVersion=Number(order.version||1);order.versions=Array.isArray(order.versions)?order.versions:[];order.versions.push({version:priorVersion,savedAt:order.updatedAt||order.createdAt||date(),supplierId:order.supplierId,supplierName:order.supplierName,dueDate:order.dueDate,notes:order.notes,items:(order.items||[]).map(item=>({...item})),total:Number(order.total||0),status:order.status});order.version=priorVersion+1;Object.assign(order,values)}else{unchanged=true;$('geiPoStatus').textContent='Pedido já estava atualizado. Nenhuma versão duplicada foi criada.'}}else{order={id:'local-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),number:nextOrderNumber(rows),...values,status:'Rascunho',version:1,versions:[],createdAt:date()};rows.push(order);activeOrderId=order.id;}write('supplier-orders',rows);if(!unchanged)$('geiPoStatus').textContent='Rascunho salvo neste aparelho. Para compartilhar, use WhatsApp ou e-mail.';drafts();return order};
   $('geiPoSave').onclick=save;
   $('geiPoNew').onclick=()=>{activeOrderId=null;purchaseItems=[];$('geiPoSupplier').value='';$('geiPoDue').value='';$('geiPoNotes').value='';drawItems();$('geiPoStatus').textContent='Novo pedido em branco. Os pedidos anteriores foram preservados.'};
   $('geiPoShare').onclick=()=>{let o=save();if(!o)return;const supplierPhone=(suppliers.find(s=>s.value===o.supplierId)?.dataset.phone||'').replace(/\D/g,'');const text=encodeURIComponent(messageText(o));const url=supplierPhone?'https://wa.me/'+supplierPhone+'?text='+text:'https://wa.me/?text='+text;window.open(url,'_blank','noopener');};
@@ -107,7 +107,7 @@
  function supplierTools(){
   const card=document.getElementById('geiSupplierOrderCard');if(!card||card.dataset.soloReady)return;card.dataset.soloReady='1';
   document.getElementById('geiPoSave')?.addEventListener('click',()=>setTimeout(recordPriceHistory,0));
-  const toolbar=document.createElement('div');toolbar.className='toolbar';toolbar.innerHTML='<button type="button" class="alt" id="geiPoSplit">Dividir lista por fornecedor</button><button type="button" class="alt" id="geiPoPriceHistory">Histórico e comparação de preços</button><button type="button" class="alt" id="geiPoReceiveCheck">Conferir recebimento</button>';
+  const toolbar=document.createElement('div');toolbar.className='toolbar';toolbar.innerHTML='<button type="button" class="alt" id="geiPoSplit">Dividir lista por fornecedor</button><button type="button" class="alt" id="geiPoPriceHistory">Histórico e comparação de preços</button><button type="button" class="alt" id="geiPoReceiveCheck">Conferir recebimento</button><button type="button" class="alt" id="geiPoReceiveHistory">Histórico de conferências</button>';
   document.getElementById('geiPoItems')?.after(toolbar);
   const panel=document.createElement('div');panel.id='geiSupplierToolsPanel';panel.className='card';panel.hidden=true;toolbar.after(panel);
   const suppliers=[...card.querySelectorAll('#geiPoSupplier option')].filter(o=>o.value);
@@ -146,12 +146,65 @@
    panel.hidden=false;const history=read('supplier-price-history');
    panel.innerHTML='<h4>Preços informados em pedidos</h4><p class="muted">Referências digitadas em rascunhos ou pedidos salvos. Não são cotações verificadas nem necessariamente preços efetivamente pagos.</p>'+(history.length?history.slice().reverse().map(p=>'<p>'+esc(p.productName)+' · '+esc(p.supplierName)+' · '+cash(p.unitCost)+' · '+(Number.isNaN(new Date(p.date).getTime())?esc(p.date):new Date(p.date).toLocaleDateString('pt-BR'))+'</p>').join(''):'<p class="muted">Os preços serão registrados ao salvar pedidos novos. Histórico antigo não é reconstruído.</p>');
   };
+  document.getElementById('geiPoReceiveHistory').onclick=()=>{
+   const checks=read('receiving-checks').filter(check=>check&&typeof check==='object'&&!Array.isArray(check)).slice().reverse();
+   const quantity=value=>Number.isFinite(Number(value))?esc(Number(value)):'—';
+   const dateLabel=value=>{const parsed=new Date(value);return Number.isNaN(parsed.getTime())?'Data inválida':esc(parsed.toLocaleString('pt-BR'))};
+   panel.hidden=false;
+   panel.innerHTML='<h4>Histórico de conferências deste aparelho</h4>'+(checks.length?checks.map(check=>{
+    const lines=Array.isArray(check.lines)?check.lines.filter(line=>line&&typeof line==='object'&&!Array.isArray(line)):[];
+    const differences=lines.filter(line=>Number.isFinite(Number(line.difference))&&Number(line.difference)!==0).length;
+    return '<article class="card"><b>Pedido '+esc(check.number)+' · '+esc(check.supplierName)+'</b><p>'+dateLabel(check.date)+' · '+lines.length+' item(ns) · '+differences+' divergência(s)</p><details><summary>Ver quantidades conferidas</summary><ul>'+lines.map(line=>'<li>'+esc(line.productName)+': pedido '+quantity(line.ordered)+', recebido '+quantity(line.received)+', diferença '+quantity(line.difference)+'</li>').join('')+'</ul></details></article>';
+   }).join(''):'<p class="muted">Nenhuma conferência salva neste aparelho.</p>');
+  };
   document.getElementById('geiPoReceiveCheck').onclick=()=>{
    const orders=read('supplier-orders');panel.hidden=false;
-   panel.innerHTML='<h4>Conferência de recebimento</h4><p class="muted">Compare o pedido com o que chegou. Esta conferência é auxiliar e não baixa/entrada estoque automaticamente.</p><label>Pedido salvo neste aparelho</label><select id="geiReceiveOrder"><option value="">Selecione</option>'+orders.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.number)+' · '+esc(o.supplierName)+' · '+esc(o.status)+'</option>').join('')+'</select><div id="geiReceiveLines"></div><button type="button" id="geiReceiveSave">Guardar conferência</button>';
-   const draw=()=>{const o=orders.find(x=>x.id===document.getElementById('geiReceiveOrder').value);const host=document.getElementById('geiReceiveLines');if(!o){host.innerHTML='';return}host.innerHTML=o.items.map((it,i)=>'<div class="field"><label>'+esc(it.name)+' — pedido: '+it.quantity+'</label><input type="number" min="0" step="0.001" data-received="'+i+'" placeholder="Quantidade recebida"></div>').join('')};
+   panel.innerHTML='<h4>Conferência de recebimento</h4><p class="muted">Bipe os produtos pela câmera, leitor USB/Bluetooth ou digite o código. A conferência não lança entrada no estoque nem no financeiro.</p><label>Pedido salvo neste aparelho</label><select id="geiReceiveOrder"><option value="">Selecione</option>'+orders.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.number)+' · '+esc(o.supplierName)+' · '+esc(o.status)+'</option>').join('')+'</select><div id="geiReceiveLines"></div><button type="button" id="geiReceiveSave">Guardar conferência</button>';
+   const selectedOrder=()=>orders.find(x=>x.id===document.getElementById('geiReceiveOrder').value);
+   const draw=()=>{
+    const order=selectedOrder(),host=document.getElementById('geiReceiveLines');
+    if(!order){host.innerHTML='';return}
+    host.innerHTML='<div class="field"><label for="geiReceiveScan">Bipar código de barras / SKU</label><input id="geiReceiveScan" type="text" inputmode="none" autocomplete="off" placeholder="Leia o código e pressione Enter"><div class="toolbar"><button type="button" class="alt small" id="geiReceiveCameraStart">Abrir câmera</button><button type="button" class="alt small" id="geiReceiveCameraStop">Parar câmera</button></div><video id="geiReceiveVideo" class="hidden" playsinline muted style="width:100%;max-width:360px;border-radius:10px"></video><small id="geiReceiveStatus" class="muted" aria-live="polite">Cada leitura soma uma unidade ao item correspondente. Informe manualmente quando necessário.</small></div><div id="geiReceiveItemLines">'+order.items.map((it,i)=>'<div class="field"><label>'+esc(it.name)+' — pedido: '+it.quantity+'</label><input type="number" min="0" step="0.001" inputmode="decimal" data-received="'+i+'" value="" placeholder="Quantidade recebida"></div>').join('')+'</div>';
+    const addCode=async raw=>{
+     const code=String(raw||'').trim();if(!code)return false;
+     let catalog=read('inventory-products');
+     if(!catalog.length){
+      try{const loaded=await erpLoad('products');catalog=(loaded||[]).filter(p=>p.active).map(p=>({id:p.id,name:p.name,barcode:p.barcode,sku:p.sku}));write('inventory-products',catalog)}
+      catch(error){document.getElementById('geiReceiveStatus').textContent='Não foi possível consultar o cadastro. Use a quantidade manual: '+error.message;return false}
+     }
+     // A consulta pode terminar depois que o usuário troca o pedido selecionado.
+     // Nunca aplicar uma leitura atrasada em campos de outro pedido.
+     if(selectedOrder()?.id!==order.id){
+      const status=document.getElementById('geiReceiveStatus');
+      if(status)status.textContent='Leitura descartada: o pedido selecionado mudou durante a consulta.';
+      return false;
+     }
+     const product=catalog.find(p=>String(p.barcode||'').trim()===code||String(p.sku||'').trim().toLocaleLowerCase('pt-BR')===code.toLocaleLowerCase('pt-BR'));
+     if(!product){document.getElementById('geiReceiveStatus').textContent='Código '+code+' não encontrado no cadastro desta empresa.';return false}
+     const index=order.items.findIndex(item=>String(item.productId)===String(product.id));
+     if(index<0){document.getElementById('geiReceiveStatus').textContent=product.name+' não pertence a este pedido.';return false}
+     const field=document.querySelector('#geiReceiveItemLines [data-received="'+index+'"]');
+     if(!field||!field.isConnected)return false;
+     field.value=String(Number(field.value||0)+1);
+     document.getElementById('geiReceiveStatus').textContent=product.name+' — recebido na conferência: '+field.value;
+     return true;
+    };
+    const scan=document.getElementById('geiReceiveScan');
+    scan.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();const code=scan.value.trim();scan.value='';if(code)addCode(code)}};
+    if(typeof erpStartOperationalCamera==='function')erpStartOperationalCamera('geiReceiveVideo','geiReceiveStatus','geiReceiveCameraStart','geiReceiveCameraStop',addCode);
+    else document.getElementById('geiReceiveStatus').textContent='Câmera indisponível neste módulo. Use leitor USB/Bluetooth ou digite o código.';
+   };
    document.getElementById('geiReceiveOrder').onchange=draw;
-   document.getElementById('geiReceiveSave').onclick=()=>{const o=orders.find(x=>x.id===document.getElementById('geiReceiveOrder').value);if(!o){alert('Selecione um pedido.');return}const fields=[...panel.querySelectorAll('[data-received]')];if(!fields.length||fields.some(el=>el.value.trim()===''||!Number.isFinite(Number(el.value))||Number(el.value)<0)){alert('Informe a quantidade recebida de todos os itens. Use zero quando o item não chegou.');return}const received=fields.map(el=>({item:o.items[Number(el.dataset.received)],received:Number(el.value)}));const result=received.map(x=>({productName:x.item.name,ordered:x.item.quantity,received:x.received,difference:x.received-x.item.quantity}));const history=read('receiving-checks');history.push({orderId:o.id,number:o.number,supplierName:o.supplierName,date:new Date().toISOString(),lines:result});write('receiving-checks',history);panel.insertAdjacentHTML('beforeend','<p><b>Conferência guardada.</b> Divergências: '+result.filter(x=>x.difference!==0).length+'. Registre a entrada pelo fluxo oficial de recebimento após revisar.</p>')};
+   document.getElementById('geiReceiveSave').onclick=()=>{
+    const order=selectedOrder();if(!order){alert('Selecione um pedido.');return}
+    const fields=[...panel.querySelectorAll('[data-received]')];
+    if(!fields.length||fields.some(el=>el.value.trim()===''||!Number.isFinite(Number(el.value))||Number(el.value)<0)){alert('Informe a quantidade recebida de todos os itens. Use zero quando o item não chegou.');return}
+    const result=fields.map(el=>{const item=order.items[Number(el.dataset.received)],received=Number(el.value);return {productName:item.name,productId:item.productId,ordered:item.quantity,received,difference:received-item.quantity}});
+    const history=read('receiving-checks');history.push({id:'receive-'+Date.now(),orderId:order.id,number:order.number,supplierName:order.supplierName,date:new Date().toISOString(),lines:result,source:'manual-or-barcode'});
+    write('receiving-checks',history);
+    document.getElementById('geiReceiveStatus')?.replaceChildren(document.createTextNode('Conferência guardada neste aparelho. Divergências: '+result.filter(x=>x.difference!==0).length+'. O estoque oficial continua inalterado; registre a entrada pelo fluxo oficial após revisar.'));
+    document.getElementById('geiReceiveSave').disabled=true;
+   };
   };
  }
  function recordPriceHistory(){

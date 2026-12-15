@@ -454,3 +454,28 @@ assert.ok(inventoryPurchases.includes('purchaseCompanyId!==currentCompany'), 'Te
 assert.ok(inventoryPurchases.includes('number:nextOrderNumber(existing)'), 'Split supplier drafts must receive sequential unique numbers');
 assert.ok(inventoryPurchases.includes("write('supplier-orders',existing);recordPriceHistory()"), 'Split supplier drafts must be included in price history');
 assert.ok(inventoryPurchases.includes("erpLoad('products')"), 'Replenishment suggestions must load products when the local inventory cache is empty');
+
+
+// Recebimento de compras: leitura sequencial por câmera/leitor sem lançar estoque automaticamente.
+assert.ok(inventoryPurchases.includes('geiReceiveCameraStart') && inventoryPurchases.includes('geiReceiveVideo'), 'Purchase receiving camera controls missing');
+assert.ok(inventoryPurchases.includes("erpStartOperationalCamera('geiReceiveVideo'"), 'Purchase receiving must reuse the managed operational camera lifecycle');
+assert.ok(inventoryPurchases.includes('item.productId') && inventoryPurchases.includes('p.barcode') && inventoryPurchases.includes('p.sku'), 'Purchase receiving barcode must resolve the ordered product by barcode or SKU');
+assert.ok(inventoryPurchases.includes("write('receiving-checks',history)"), 'Purchase receiving must persist its local confirmation history');
+assert.ok(inventoryPurchases.includes('O estoque oficial continua inalterado'), 'Purchase receiving must not claim automatic stock posting');
+
+assert.ok(modules.includes('const accepted=await onCode(value)'), 'Operational camera must await asynchronous barcode validation before confirming a scan');
+
+assert.ok(inventoryPurchases.includes('geiPoReceiveHistory') && inventoryPurchases.includes('Histórico de conferências deste aparelho'), 'Purchase receiving checks must be reviewable from local history');
+
+assert.ok(inventoryPurchases.includes("selectedOrder()?.id!==order.id"), 'Delayed barcode lookups must not update a different selected purchase order');
+assert.ok(inventoryPurchases.includes("#geiReceiveItemLines [data-received="), 'Purchase barcode updates must target only the active receiving item list');
+
+assert.ok(inventoryPurchases.includes("Array.isArray(check.lines)?check.lines.filter"), 'Receiving history must tolerate missing or malformed line arrays');
+assert.ok(inventoryPurchases.includes("Number.isFinite(Number(line.difference))"), 'Receiving history must validate numeric differences before counting');
+assert.ok(inventoryPurchases.includes("const quantity=value=>Number.isFinite(Number(value))"), 'Receiving history must safely format quantities from local storage');
+
+assert.ok(inventoryPurchases.includes('const changed=JSON.stringify(comparable(order))!==JSON.stringify(comparable(values))'), 'Unchanged purchase orders must not create duplicate history versions');
+assert.ok(inventoryPurchases.includes('Nenhuma versão duplicada foi criada'), 'Purchase save must explain when no new version was needed');
+
+assert.ok(inventoryPurchases.includes('let unchanged=false'), 'Purchase save must reset unchanged state on every save attempt');
+assert.ok(inventoryPurchases.includes('if(!unchanged)'), 'A later edited save must replace a previous unchanged-save notice');
