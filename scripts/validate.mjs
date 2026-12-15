@@ -473,3 +473,6 @@ assert.ok(inventoryPurchases.includes("#geiReceiveItemLines [data-received="), '
 assert.ok(inventoryPurchases.includes("Array.isArray(check.lines)?check.lines.filter"), 'Receiving history must tolerate missing or malformed line arrays');
 assert.ok(inventoryPurchases.includes("Number.isFinite(Number(line.difference))"), 'Receiving history must validate numeric differences before counting');
 assert.ok(inventoryPurchases.includes("const quantity=value=>Number.isFinite(Number(value))"), 'Receiving history must safely format quantities from local storage');
+
+assert.ok(inventoryPurchases.includes('const changed=JSON.stringify(comparable(order))!==JSON.stringify(comparable(values))'), 'Unchanged purchase orders must not create duplicate history versions');
+assert.ok(inventoryPurchases.includes('Nenhuma versão duplicada foi criada'), 'Purchase save must explain when no new version was needed');
