@@ -1,70 +1,79 @@
-# G.E.I.360
+# G.E.I360
 
-Plataforma de gestão empresarial multiempresa, com módulos gerais e operações específicas por ramo.
+**Gestão Empresarial Inteligente 360°** — plataforma de gestão empresarial SaaS, multiempresa e multissetorial, com módulos ativados conforme a necessidade de cada empresa.
 
 ## Acesso
+- Aplicativo: https://micaellyroger3-hue.github.io/G.E.I360/
+- Apresentação: https://micaellyroger3-hue.github.io/G.E.I360/apresentacao-mercadinhos.html
+- Formato: PWA instalável em Android e desktop.
+- Publicação: GitHub Pages.
+- Dados empresariais e autenticação exigem internet; o cache offline mantém apenas o shell estático.
 
-- **Aplicativo:** https://micaellyroger3-hue.github.io/G.E.I360/
-- **Apresentação:** https://micaellyroger3-hue.github.io/G.E.I360/apresentacao-mercadinhos.html
-- **Formato:** PWA instalável em Android e desktop.
-- **Publicação:** GitHub Pages. A validação automatizada e o deploy do commit atual foram concluídos com sucesso em 23/11/2026.
-- **Offline:** somente a estrutura estática de abertura fica disponível; login e dados empresariais exigem internet.
+## Princípio do produto
+O G.E.I360 é o produto independente. Cada empresa cliente possui sua própria identidade, usuários, cadastros, estoque, compras, vendas, caixa, financeiro e configurações. O catálogo é multissetorial: mercados e hortifrutis; restaurantes, lanchonetes, pizzarias e padarias; varejo; serviços; distribuidoras; e-commerce; construção e outros. Cada empresa ativa somente os módulos que utiliza.
 
-## Módulos disponíveis no código
+Uma empresa-piloto pode validar o produto em operação real, mas não define o escopo nem compartilha dados com outras empresas.
 
-- Cadastro, login, renovação de sessão, recuperação de senha e logout.
-- Cadastro e seleção de empresas, perfil por ramo e canais comerciais.
-- Minha empresa e configuração de módulos disponíveis.
-- Funcionários e RH: fichas, remuneração mensal ou por hora, convites, escalas e ponto gerencial.
-- Clientes, fornecedores, categorias, produtos, SKU e código de barras.
-- Estoque, entradas, saídas e ajustes.
-- Compras e vendas com carrinho e integração com movimentações e lançamentos financeiros.
-- Contas a pagar e receber, documentos privados e anexos.
-- Painel de indicadores, relatórios e exportação CSV.
-- Operação por ramo: alimentação preparada; mercado e alimentos; comércio; serviços; distribuidora/e-commerce; construção.
+## Funcionalidades existentes no código principal
+- Autenticação, recuperação de senha, sessão e seleção/cadastro de empresa.
+- Perfil empresarial, catálogo de módulos e habilitação por empresa.
+- Cadastros de produtos, serviços, categorias, clientes e fornecedores.
+- Produtos com SKU, código de barras, preço, custo, foto e categorias por ramo.
+- Estoque, movimentações, recebimentos, custo médio, lotes e validade.
+- Compras/recebimento com confirmação transacional; importação de itens de XML de NF-e recebida para conferência.
+- Vendas e PDV visual/touch, carrinho, formas de pagamento, fechamento único e proteção contra repetição.
+- Leitor USB/Bluetooth e leitura contínua pela câmera no PDV e no recebimento, sujeitos à compatibilidade do navegador e homologação física.
+- Confirmação visual/sonora e vibração da bipagem; preferências locais no dispositivo.
+- Caixa com abertura/fechamento, conferência, sangria/suprimento e opção de o proprietário abrir o próprio caixa sem funcionário cadastrado.
+- Financeiro com contas a pagar/receber e integração interna com caixa/vendas.
+- Cadastro de contas bancárias, razão bancária interno, saldos calculados por lançamentos e transferências.
+- Estrutura de configuração para integração Pix do Inter; não equivale a conexão bancária/API real já homologada.
+- Combos com composição e baixa de componentes.
+- Faixas de preço por quantidade/atacado.
+- Inventário móvel com contagem, divergência, sugestão de reposição e exportação; persistência local no navegador.
+- Rascunhos de pedidos a fornecedores e compartilhamento manual por WhatsApp/e-mail; não é portal integrado nem confirmação automática.
+- Operações por ramo, documentos, relatórios e exportações.
+- RH gerencial: cadastros, remuneração, escalas, ponto e apuração de jornada.
 
-Os módulos disponíveis para cada empresa são organizados pelo catálogo `gei_module_catalog` e pelas atribuições `company_modules`. A interface pode ocultar áreas, mas a autorização efetiva também é aplicada no banco por RLS e controles de papel/módulo.
+## Limites e distinções importantes
+- **Banco Inter:** há cadastro bancário, razão interno e configuração inicial Pix. OAuth/mTLS, credenciais, webhooks e processamento real precisam de implementação/homologação. Saldo interno não consulta o saldo bancário em tempo real.
+- **Maquininha/TEF:** não há integração universal homologada com adquirentes nem confirmação automática de cartão.
+- **Pix:** registrar um pagamento como pago no sistema pode alimentar o razão interno; isso não prova que o banco confirmou o Pix por webhook.
+- **Fiscal:** importar XML de nota recebida é ferramenta de conferência; não emite nem transmite NF-e/NFC-e à SEFAZ.
+- **Marketplace:** não há sincronização oficial com iFood ou marketplaces.
+- **Fornecedor:** pedidos da fase atual são rascunhos locais e compartilhamento externo; não há portal seguro multiusuário, chat integrado ou negociação sincronizada.
+- **Inventário:** contagem local não altera saldo oficial automaticamente; ajustes precisam ser conferidos e lançados pelo fluxo próprio.
+- **RH:** cálculos e apuração são gerenciais; não substituem folha oficial, eSocial, FGTS Digital nem REP-P/REP-A/REP-C homologado.
+- **Operações por ramo:** registros operacionais específicos não devem ser confundidos com automações de estoque, produção, logística, caixa ou financeiro, salvo integração expressamente implementada e testada.
 
-## Limites funcionais importantes
+## Estado técnico verificado em 15/12/2026
+- Supabase: projeto ativo/saudável, PostgreSQL 17.
+- Tabelas do schema public: 45; RLS habilitado em 45/45.
+- Histórico remoto de migrations consultado: 60 versões.
+- Edge Functions ativas: `inter-pix` (JWT obrigatório) e `invite-company-member` (JWT obrigatório).
+- GitHub Actions: validação da branch principal concluída com sucesso; há execução de deploy do Pages concluída com sucesso em commit anterior.
+- Arquivos JavaScript principais e scripts inline conferidos por compilação de sintaxe; manifest JSON válido; referências dos assets no HTML e service worker coincidem.
 
-Os registros específicos por ramo são lançamentos operacionais manuais. Eles não fazem baixa automática no estoque, não calculam custo real de receitas e não substituem módulos completos de produção, logística ou fiscal.
+## Avisos de segurança e desempenho observados
+- Supabase Auth: proteção contra senhas vazadas desativada (configuração/plano; não é bug de JavaScript).
+- `public.receive_stock_batch`: SECURITY DEFINER, `search_path` vazio, valida `auth.uid()`, papel owner/admin/manager, empresa, módulos, produto, validade e quantidades; EXECUTE para anon é falso e para authenticated é verdadeiro para o fluxo legítimo de recebimento de lotes. O Advisor sinaliza o padrão; não revogar sem substituir a chamada com segurança.
+- `public.payment_webhook_events`: RLS habilitado e sem policies; os grants observados são apenas para postgres e service_role, portanto o acesso via Data API dos papéis comuns fica negado. Manter server-only.
+- Advisor também aponta uma sobreposição de policies SELECT em `financial_entries` e oito FKs sem índice de cobertura; são itens de desempenho/revisão, não falhas funcionais comprovadas.
+- O Advisor lista índices sem uso; não remover sem observar carga real e validar as consultas.
 
-Ainda não existem:
-- Integração oficial com iFood ou sincronização automática de marketplaces.
-- Emissão ou transmissão de NF-e/NFC-e à SEFAZ.
-- Assistente de IA generativa conectado.
-- PDV completo, TEF, processamento de Pix/cartão ou integração bancária automática.
-- Folha oficial, eSocial, FGTS Digital ou ponto eletrônico homologado como REP-P/REP-A/REP-C.
+## Bloqueios antes de clientes pagantes
+1. Reconciliar integralmente os arquivos locais e as 60 versões remotas de migrations. PR #48 continua em rascunho e contém validação falhando por branch/validador desatualizados. Não executar `db push`, `db reset --linked` ou `migration repair` antes da reconciliação e backup.
+2. Produzir backup lógico completo, cópia dos objetos Storage e configuração Auth/Edge Functions, e comprovar restauração em projeto separado. Não há prova de restauração integral concluída.
+3. Homologar isolamento multiempresa e matriz owner/admin/manager/employee/viewer com contas reais de teste.
+4. Homologar PWA, câmera, som, vibração, scanner físico, caixa solo, vendas, recebimento, upload/download no Android e desktop.
+5. Testar convites de funcionários, SMTP, Site URL e Redirect URLs.
+6. Homologar fluxo bancário Inter com credenciais apropriadas em ambiente de teste; não inserir senha bancária, certificado ou chave privada no frontend/GitHub.
+7. Revisão fiscal/contábil dos recursos e textos comerciais.
 
-O RH e a apuração de jornada são ferramentas gerenciais e estimativas. Parâmetros e resultados devem ser conferidos por profissional de DP/contabilidade; não declarar conformidade oficial ou certificação.
+## Regras de segurança
+- Nunca colocar `service_role`, `sb_secret_`, senhas, certificados digitais ou chaves privadas no frontend ou repositório.
+- Não desativar RLS nem aplicar FORCE RLS em lote.
+- Não executar migrations de produção sem backup restaurável e revisão do diff.
+- Não anunciar integração real quando há apenas configuração ou lançamento interno.
 
-## Supabase e segurança
-
-- Projeto: `mxikqdarqgatqoecfprg`.
-- Estado verificado em 23/11/2026: `ACTIVE_HEALTHY`, PostgreSQL 17.
-- 33/33 tabelas públicas com RLS habilitado.
-- Controles restritivos de papel e módulo aplicados a 26 tabelas; desativar um módulo bloqueia o acesso correspondente sem apagar registros.
-- Grants legados de sequências públicas removidos para `anon`; `authenticated` mantém somente o uso necessário.
-- Helpers de autorização e implementações privilegiadas movidos para schema privado; endpoints públicos são wrappers `SECURITY INVOKER`.
-- Advisor de segurança: o único aviso atual é a proteção contra senhas vazadas desativada no Auth. No plano Free atual, esse recurso exige upgrade.
-- Bucket `company-documents` privado, com políticas por papel e módulo e limite configurado de 10 MB.
-- Edge Function `invite-company-member` ativa, versão 5, com JWT obrigatório. O convite real e o aceite ainda precisam ser homologados com um e-mail de teste sob controle do proprietário.
-
-Esses controles reduzem riscos, mas não representam garantia absoluta de segurança nem substituem backup, monitoramento e homologação.
-
-## Pendências antes de liberar clientes pagantes
-
-1. **Backup e restauração:** ainda não foi concluído um backup lógico completo nem uma restauração de ensaio em projeto separado. O plano Free não oferece backups gerenciados para download; banco, objetos do Storage e configurações de Auth/Edge Functions precisam de cópias próprias.
-2. **Histórico de migrations:** auditoria de 23/11/2026 encontrou 36 versões remotas e 39 arquivos locais, com três migrations remotas sem arquivo local, cinco arquivos locais sem correspondência no histórico e divergências de prefixos/duplicidades. Não executar `supabase db push`, `supabase db reset --linked` ou reparo do histórico antes de backup e reconciliação comprovada.
-3. **Homologação em dispositivos:** confirmar instalação/atualização PWA, modo avião, câmera/scanner e upload/download no Android real e em desktop.
-4. **Homologação multiusuário:** testar duas contas reais em empresas distintas e a matriz completa owner/admin/manager/employee/viewer, inclusive documentos e módulos desativados.
-5. **Convite de funcionário:** testar envio, recebimento, aceite e definição de senha com e-mail de teste; confirmar SMTP e URLs de redirecionamento.
-6. **Revisão fiscal e contábil:** conferir documentos, relatórios, parâmetros e limites antes de anunciar recursos fiscais ou de RH.
-
-**Não cadastrar clientes pagantes antes de concluir essas etapas.** Consulte `docs/CLIENT_READINESS.md`, `docs/MIGRATION_HISTORY_RECONCILIATION.md` e `docs/BACKUP_RESTORE_RUNBOOK.md` para o roteiro detalhado.
-
-## Proteção de chaves e dados
-
-O navegador pode conter somente a URL do projeto e a chave publicável. Nunca colocar `service_role`, `sb_secret_`, certificados digitais, senhas ou credenciais de terceiros no frontend ou no repositório.
-
-O instalador consolidado legado `supabase/INSTALL_GEI360_ALL.sql` está desativado. Não executá-lo. Não alterar o histórico remoto de migrations nem fazer operações de reset/push até concluir a reconciliação documentada.
+Consulte `docs/TECHNICAL_AUDIT_2026-12-15.md` para a auditoria e o histórico de desenvolvimento.
