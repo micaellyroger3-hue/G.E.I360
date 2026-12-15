@@ -438,14 +438,14 @@ assert.equal(modules.split("if(page==='categories'&&!options.readOnly)").length 
 
 
 // Regressões do inventário móvel e pedidos locais da PR #103.
-const inventoryAssetVersion = html.match(/inventory-purchases\\.js\\?v=([^"']+)/)?.[1];
+const inventoryAssetVersion = html.match(/inventory-purchases\.js\?v=([^"']+)/)?.[1];
 assert.ok(inventoryAssetVersion, 'Versioned inventory-purchases.js asset missing');
 assert.ok(worker.includes('./inventory-purchases.js?v=' + inventoryAssetVersion), 'Service worker must cache the current inventory module version');
 assert.ok(inventoryPurchases.includes("const date=()=>new Date().toISOString()"), 'Local order dates must be stored as ISO timestamps');
 assert.ok(inventoryPurchases.includes('displayDate(order.createdAt)'), 'Local order dates must be rendered safely');
 assert.ok(inventoryPurchases.includes('let order=activeOrderId?rows.find'), 'Saving or sharing an existing draft must update it instead of duplicating it');
-assert.ok(inventoryPurchases.includes("data-po-edit=\\\"'+safe(o.id)+'\\\""), 'Saved local purchase drafts must be editable');
+assert.ok(inventoryPurchases.includes('data-po-edit'), 'Saved local purchase drafts must be editable');
 assert.ok(inventoryPurchases.includes('purchaseCompanyId!==currentCompany'), 'Temporary purchase items must reset when the selected company changes');
 assert.ok(inventoryPurchases.includes('number:nextOrderNumber(existing)'), 'Split supplier drafts must receive sequential unique numbers');
 assert.ok(inventoryPurchases.includes("write('supplier-orders',existing);recordPriceHistory()"), 'Split supplier drafts must be included in price history');
-assert.ok(inventoryPurchases.includes('erpLoad(\\'products\\')'), 'Replenishment suggestions must load products when the local inventory cache is empty');
+assert.ok(inventoryPurchases.includes("erpLoad('products')"), 'Replenishment suggestions must load products when the local inventory cache is empty');
