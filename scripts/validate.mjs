@@ -462,3 +462,5 @@ assert.ok(inventoryPurchases.includes("erpStartOperationalCamera('geiReceiveVide
 assert.ok(inventoryPurchases.includes('item.productId') && inventoryPurchases.includes('p.barcode') && inventoryPurchases.includes('p.sku'), 'Purchase receiving barcode must resolve the ordered product by barcode or SKU');
 assert.ok(inventoryPurchases.includes("write('receiving-checks',history)"), 'Purchase receiving must persist its local confirmation history');
 assert.ok(inventoryPurchases.includes('O estoque oficial continua inalterado'), 'Purchase receiving must not claim automatic stock posting');
+
+assert.ok(modules.includes('const accepted=await onCode(value)'), 'Operational camera must await asynchronous barcode validation before confirming a scan');
