@@ -445,6 +445,9 @@ assert.ok(inventoryPurchases.includes("const date=()=>new Date().toISOString()")
 assert.ok(inventoryPurchases.includes('displayDate(order.createdAt)'), 'Local order dates must be rendered safely');
 assert.ok(inventoryPurchases.includes('let order=activeOrderId?rows.find'), 'Saving or sharing an existing draft must update it instead of duplicating it');
 assert.ok(inventoryPurchases.includes('data-po-edit'), 'Saved local purchase drafts must be editable');
+assert.ok(inventoryPurchases.includes('order.versions.push') && inventoryPurchases.includes('Histórico de versões'), 'Editing local purchase drafts must preserve and display prior versions');
+assert.ok(inventoryPurchases.includes('Recebido (conferido manualmente)'), 'Manual receiving status must not imply automatic stock posting');
+assert.ok(inventoryPurchases.includes('Não foi possível copiar automaticamente'), 'Clipboard failures must be reported to the user');
 assert.ok(inventoryPurchases.includes('purchaseCompanyId!==currentCompany'), 'Temporary purchase items must reset when the selected company changes');
 assert.ok(inventoryPurchases.includes('number:nextOrderNumber(existing)'), 'Split supplier drafts must receive sequential unique numbers');
 assert.ok(inventoryPurchases.includes("write('supplier-orders',existing);recordPriceHistory()"), 'Split supplier drafts must be included in price history');
