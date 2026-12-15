@@ -476,3 +476,6 @@ assert.ok(inventoryPurchases.includes("const quantity=value=>Number.isFinite(Num
 
 assert.ok(inventoryPurchases.includes('const changed=JSON.stringify(comparable(order))!==JSON.stringify(comparable(values))'), 'Unchanged purchase orders must not create duplicate history versions');
 assert.ok(inventoryPurchases.includes('Nenhuma versão duplicada foi criada'), 'Purchase save must explain when no new version was needed');
+
+assert.ok(inventoryPurchases.includes('let unchanged=false'), 'Purchase save must reset unchanged state on every save attempt');
+assert.ok(inventoryPurchases.includes('if(!unchanged)'), 'A later edited save must replace a previous unchanged-save notice');
