@@ -1,5 +1,17 @@
 # G.E.I360 — checklist de preparação para clientes
 
+## Rechecagem técnica — 15/12/2026
+
+- Supabase consultado novamente: projeto `mxikqdarqgatqoecfprg` ativo/saudável, PostgreSQL 17.11.
+- Schema `public`: 45 tabelas base e RLS habilitado em 45/45.
+- Histórico remoto: 60 versões de migrations.
+- GitHub Actions da branch `main`: validação de aplicação e migrations concluída com sucesso no commit principal consultado.
+- Código principal: scripts JS e scripts inline compilam sem erro de sintaxe; manifest PWA é JSON válido; assets referenciados pelo HTML e service worker existem e as versões coincidem.
+- PR #48 continua em rascunho; a própria branch registra falha antiga do validador por estar desatualizada. Não executar `db push`, `db reset --linked` ou `migration repair` até reconciliação integral e backup/restauração.
+- A proteção contra senhas vazadas continua desativada no Auth. O Advisor também sinaliza `receive_stock_batch` SECURITY DEFINER (com validações explícitas, `search_path` vazio e EXECUTE negado a anon), policy SELECT sobreposta, FKs sem índices e tabela de webhook server-only sem policies. Ver `docs/TECHNICAL_AUDIT_2026-12-15.md` para interpretação.
+- As pendências de homologação Android/desktop, câmera, bip/vibração, scanner físico, caixa solo, multiempresa/roles, convite, documentos e restauração permanecem homologações — não erros de sintaxe.
+- Nenhum backup integral restaurado foi comprovado. Não liberar clientes pagantes até cumprir os critérios de aceite abaixo.
+
 ## Estado verificado em 23/11/2026
 
 - PRs de segurança e navegação #31, #36, #37, #38, #40 e #41 integrados à branch main.
