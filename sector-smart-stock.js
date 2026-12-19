@@ -153,7 +153,7 @@ function install(){
  }
  if(typeof erpRenderCrud==='function'&&!erpRenderCrud.__geiSectorWrapped){
   const original=erpRenderCrud;
-  const wrapped=async function(page,options){await original.apply(this,arguments);if(page==='products'&&!options?.readOnly){try{const profile=await loadProfile();if(profile)await ensureCategories(profile);renderSuggestions()}catch(error){console.warn('G.E.I360 catálogo por ramo:',error)}}};
+  const wrapped=async function(page,options){await original.apply(this,arguments);if(page==='products'&&!options?.readOnly){try{const profile=await loadProfile();if(profile){await ensureCategories(profile);erpCategories=await erpLoad('product_categories')}renderSuggestions()}catch(error){console.warn('G.E.I360 catálogo por ramo:',error)}}};
   wrapped.__geiSectorWrapped=true;erpRenderCrud=wrapped;
  }
  if(typeof erpRenderStock==='function'&&!erpRenderStock.__geiSectorWrapped){
