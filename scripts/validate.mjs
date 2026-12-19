@@ -54,7 +54,7 @@ assert.ok(html.includes("navigator.serviceWorker.register('./sw.js')"), 'Service
 const version = html.match(/modules\.js\?v=([^"']+)/)?.[1];
 assert.ok(version, 'Versioned modules.js asset missing');
 assert.ok(worker.includes('./modules.js?v=' + version), 'Service worker must cache the current modules.js version');
-const sectorCatalogVersion = html.match(/sector-smart-stock\\.js\\?v=([^\"']+)/)?.[1];
+const sectorCatalogVersion = html.match(/sector-smart-stock\.js\?v=([^"']+)/)?.[1];
 assert.ok(sectorCatalogVersion && worker.includes('./sector-smart-stock.js?v=' + sectorCatalogVersion), 'Sector smart stock catalog must be versioned and cached by the PWA');
 assert.ok(sectorCatalog.includes('async function ensureCategories') && sectorCatalog.includes('company_id:companyId') && sectorCatalog.includes('existing.has(name.toLocaleLowerCase'), 'Sector categories must be company-scoped and idempotent');
 assert.ok(sectorCatalog.includes('Catálogo de sugestões do meu ramo') && sectorCatalog.includes('erpCategories=await erpLoad'), 'Product suggestions must load after sector categories without creating products automatically');
