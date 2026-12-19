@@ -99,7 +99,9 @@ async function loadProfile(){
 }
 async function ensureCategories(profile){
  if(!profile||!companyId||!session?.user?.id)return {added:0,sector:null};
- const sector=sectorFromProfile(profile),names=CATEGORY_MAP[sector]||CATEGORY_MAP.other;
+ const sector=sectorFromProfile(profile);
+ if(!['owner','admin','manager'].includes(companyRole))return {added:0,sector};
+ const names=CATEGORY_MAP[sector]||CATEGORY_MAP.other;
  const rows=await api('/rest/v1/product_categories?select=id,name&company_id=eq.'+encodeURIComponent(companyId)+'&limit=1000');
  const existing=new Set((rows||[]).map(x=>String(x.name||'').trim().toLocaleLowerCase('pt-BR')));
  let added=0;
