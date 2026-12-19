@@ -64,7 +64,6 @@ const PRODUCTS={
  'Peças e componentes':[['Parafuso','Unidade'],['Conector','Unidade'],['Peça de reposição','Unidade']],
  'Produtos de apoio':[['Material de proteção','Unidade'],['Produto de limpeza','Unidade']],
  'Produtos':[['Produto para revenda','Unidade']],
- 'Serviços':[['Serviço avulso','Serviço']],
  'Materiais':[['Material de consumo','Unidade']],
  'Mercearia':[['Arroz 5 kg','Pacote'],['Feijão 1 kg','Pacote'],['Açúcar 1 kg','Pacote']],
  'Alimentos':[['Arroz 5 kg','Pacote'],['Feijão 1 kg','Pacote'],['Macarrão 500 g','Pacote']],
@@ -158,7 +157,7 @@ function install(){
  }
  if(typeof erpRenderStock==='function'&&!erpRenderStock.__geiSectorWrapped){
   const original=erpRenderStock;
-  const wrapped=async function(options){try{const profile=await loadProfile();if(profile)await ensureCategories(profile)}catch(error){console.warn('G.E.I360 categorias do ramo:',error)}return original.apply(this,arguments)};
+  const wrapped=async function(options){try{const profile=await loadProfile();if(profile)await ensureCategories(profile)}catch(error){console.warn('G.E.I360 categorias do ramo:',error)}const result=await original.apply(this,arguments);try{const [categories,products]=await Promise.all([erpLoad('product_categories'),erpLoad('products')]);const host=document.getElementById('view');if(host&&!document.getElementById('geiStockSections')){const section=document.createElement('section');section.id='geiStockSections';section.className='card';section.innerHTML='<div class="head"><div><h3>Seções do seu ramo</h3><p class="muted">Categorias organizadas para a atividade da empresa. Cadastre os produtos para que apareçam em cada seção.</p></div><button type="button" class="alt small" id="geiOpenProductCatalog">Ver catálogo de produtos</button></div><div class="gei-preset-chips">'+categories.filter(c=>c.is_active!==false).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).map(category=>{const count=products.filter(p=>String(p.category_id)===String(category.id)).length;return '<span><b>'+esc(category.name)+'</b> · '+count+' produto(s)</span>'}).join('')+'</div><small class="muted">As categorias não criam produtos nem alteram quantidades. Para escolher sugestões, abra o catálogo de produtos.</small>';const first=host.children[1]||null;host.insertBefore(section,first);document.getElementById('geiOpenProductCatalog').onclick=()=>setPage('products')}}catch(error){console.warn('G.E.I360 seções do estoque:',error)}return result};
   wrapped.__geiSectorWrapped=true;erpRenderStock=wrapped;
  }
 }
