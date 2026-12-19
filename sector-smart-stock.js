@@ -1,0 +1,167 @@
+/* G.E.I360 | Estoque Inteligente por Ramo
+ * Sugestões são referências de catálogo: nunca criam produtos, preços ou saldo automaticamente.
+ * Categorias são preparadas de forma idempotente por empresa, sem apagar ou renomear cadastros existentes.
+ */
+(function(){
+'use strict';
+const CATEGORY_MAP={
+ grocery:['Mercearia','Bebidas','Cervejas','Biscoitos','Salgadinhos','Frios','Laticínios','Hortifruti','Padaria','Congelados','Higiene e limpeza','Utilidades domésticas','Ovos'],
+ restaurant:['Proteínas e carnes','Hortifruti','Mercearia e ingredientes','Bebidas','Congelados','Embalagens e descartáveis','Molhos e temperos','Limpeza','Lanches','Combos','Porções','Sobremesas'],
+ bakery:['Farinhas e grãos','Fermentos e ingredientes','Laticínios','Recheios e coberturas','Embalagens','Pães','Bolos','Salgados','Doces','Confeitaria','Cafés e bebidas','Produtos para revenda'],
+ retail:['Vestuário','Calçados','Acessórios','Eletrônicos','Casa e decoração','Utilidades domésticas','Papelaria','Beleza e cuidados pessoais','Presentes','Outros produtos'],
+ services:['Materiais de consumo','Ferramentas e equipamentos','Peças e componentes','Produtos de apoio','Serviços oferecidos'],
+ distributor:['Mercearia','Bebidas','Cervejas','Alimentos','Higiene e limpeza','Descartáveis','Congelados','Frios e laticínios','Embalagens','Atacado','Varejo'],
+ ecommerce:['Novidades','Mais vendidos','Ofertas','Acessórios','Casa e decoração','Eletrônicos','Beleza e cuidados pessoais','Papelaria','Kits e combos','Embalagens','Outros produtos'],
+ construction:['Cimento e argamassa','Areia e brita','Elétrica','Hidráulica','Ferramentas','Pintura','Acabamento','Madeiras','Equipamentos de proteção','Materiais de obra'],
+ other:['Produtos','Materiais','Ferramentas e equipamentos','Serviços','Outros']
+};
+const PRODUCTS={
+ 'Mercearia':[['Arroz 5 kg','Pacote'],['Feijão 1 kg','Pacote'],['Açúcar 1 kg','Pacote'],['Óleo de soja 900 ml','Unidade'],['Macarrão 500 g','Pacote']],
+ 'Bebidas':[['Água mineral 500 ml','Unidade'],['Refrigerante 2 L','Unidade'],['Suco 1 L','Unidade'],['Água com gás 500 ml','Unidade'],['Energético 250 ml','Lata']],
+ 'Cervejas':[['Cerveja lata 350 ml','Lata'],['Cerveja long neck','Garrafa'],['Cerveja garrafa 600 ml','Garrafa']],
+ 'Biscoitos':[['Biscoito recheado','Pacote'],['Cream cracker','Pacote'],['Biscoito maisena','Pacote'],['Wafer','Pacote']],
+ 'Salgadinhos':[['Salgadinho de milho','Pacote'],['Batata chips','Pacote'],['Amendoim','Pacote']],
+ 'Frios':[['Presunto fatiado','Kg'],['Muçarela fatiada','Kg'],['Mortadela','Kg']],
+ 'Laticínios':[['Leite integral 1 L','Unidade'],['Creme de leite','Unidade'],['Leite condensado','Unidade'],['Iogurte','Unidade']],
+ 'Hortifruti':[['Banana','Kg'],['Tomate','Kg'],['Batata','Kg'],['Cebola','Kg'],['Alface','Unidade']],
+ 'Padaria':[['Pão francês','Kg'],['Pão de forma','Pacote'],['Pão de queijo','Pacote']],
+ 'Congelados':[['Batata congelada','Pacote'],['Polpa de fruta','Pacote'],['Hambúrguer congelado','Pacote']],
+ 'Higiene e limpeza':[['Detergente 500 ml','Unidade'],['Sabão em pó','Pacote'],['Água sanitária 1 L','Unidade'],['Papel higiênico','Pacote'],['Creme dental','Unidade']],
+ 'Utilidades domésticas':[['Esponja de limpeza','Unidade'],['Pano multiuso','Pacote'],['Saco para lixo','Pacote']],
+ 'Ovos':[['Ovos brancos','Dúzia'],['Ovos vermelhos','Dúzia']],
+ 'Proteínas e carnes':[['Peito de frango','Kg'],['Carne moída','Kg'],['Filé de frango','Kg'],['Linguiça','Kg']],
+ 'Mercearia e ingredientes':[['Arroz','Kg'],['Feijão','Kg'],['Farinha de trigo','Kg'],['Óleo de soja','Unidade'],['Macarrão','Pacote']],
+ 'Embalagens e descartáveis':[['Marmita descartável','Pacote'],['Copo descartável','Pacote'],['Embalagem para lanche','Pacote'],['Guardanapo','Pacote']],
+ 'Molhos e temperos':[['Ketchup','Unidade'],['Mostarda','Unidade'],['Maionese','Unidade'],['Tempero completo','Unidade']],
+ 'Limpeza':[['Detergente','Unidade'],['Desinfetante','Unidade'],['Papel toalha','Pacote']],
+ 'Lanches':[['Pão para hambúrguer','Pacote'],['Pão para hot dog','Pacote'],['Hambúrguer','Unidade'],['Salsicha','Kg']],
+ 'Combos':[['Combo lanche + bebida','Combo'],['Combo família','Combo'],['Combo café da manhã','Combo']],
+ 'Porções':[['Batata frita','Porção'],['Mandioca frita','Porção'],['Isca de frango','Porção']],
+ 'Sobremesas':[['Pudim','Unidade'],['Mousse','Unidade'],['Brownie','Unidade']],
+ 'Farinhas e grãos':[['Farinha de trigo 5 kg','Pacote'],['Polvilho','Pacote'],['Fubá','Pacote'],['Farinha de rosca','Pacote']],
+ 'Fermentos e ingredientes':[['Fermento biológico','Unidade'],['Fermento químico','Unidade'],['Açúcar','Kg'],['Sal','Kg']],
+ 'Recheios e coberturas':[['Chocolate em pó','Pacote'],['Leite condensado','Unidade'],['Doce de leite','Unidade'],['Granulado','Pacote']],
+ 'Embalagens':[['Caixa para bolo','Unidade'],['Saco para pão','Pacote'],['Forma descartável','Unidade']],
+ 'Pães':[['Pão francês','Kg'],['Pão de forma','Unidade'],['Pão integral','Unidade']],
+ 'Bolos':[['Bolo simples','Unidade'],['Bolo confeitado','Unidade'],['Bolo no pote','Unidade']],
+ 'Salgados':[['Coxinha','Unidade'],['Empada','Unidade'],['Esfirra','Unidade']],
+ 'Doces':[['Brigadeiro','Unidade'],['Beijinho','Unidade'],['Sonho','Unidade']],
+ 'Confeitaria':[['Cupcake','Unidade'],['Torta doce','Unidade'],['Pão de mel','Unidade']],
+ 'Cafés e bebidas':[['Café coado','Copo'],['Cappuccino','Copo'],['Suco natural','Copo']],
+ 'Produtos para revenda':[['Biscoito embalado','Pacote'],['Refrigerante lata','Lata'],['Água mineral','Unidade']],
+ 'Vestuário':[['Camiseta','Unidade'],['Calça','Unidade'],['Meia','Par']],
+ 'Calçados':[['Tênis','Par'],['Sandália','Par'],['Chinelo','Par']],
+ 'Acessórios':[['Boné','Unidade'],['Bolsa','Unidade'],['Cinto','Unidade']],
+ 'Eletrônicos':[['Carregador USB','Unidade'],['Cabo USB','Unidade'],['Fone de ouvido','Unidade']],
+ 'Casa e decoração':[['Almofada','Unidade'],['Vaso decorativo','Unidade'],['Luminária','Unidade']],
+ 'Utilidades domésticas':[['Pote plástico','Unidade'],['Copo','Unidade'],['Organizador','Unidade']],
+ 'Papelaria':[['Caderno','Unidade'],['Caneta','Unidade'],['Lápis','Unidade']],
+ 'Beleza e cuidados pessoais':[['Shampoo','Unidade'],['Condicionador','Unidade'],['Hidratante','Unidade']],
+ 'Presentes':[['Caneca','Unidade'],['Embalagem para presente','Unidade'],['Cartão','Unidade']],
+ 'Outros produtos':[['Produto diverso','Unidade']],
+ 'Materiais de consumo':[['Papel toalha','Pacote'],['Luvas descartáveis','Caixa'],['Álcool 70%','Unidade']],
+ 'Ferramentas e equipamentos':[['Kit de ferramentas','Kit'],['Furadeira','Unidade'],['Escada','Unidade']],
+ 'Peças e componentes':[['Parafuso','Unidade'],['Conector','Unidade'],['Peça de reposição','Unidade']],
+ 'Produtos de apoio':[['Material de proteção','Unidade'],['Produto de limpeza','Unidade']],
+ 'Produtos':[['Produto para revenda','Unidade']],
+ 'Materiais':[['Material de consumo','Unidade']],
+ 'Mercearia':[['Arroz 5 kg','Pacote'],['Feijão 1 kg','Pacote'],['Açúcar 1 kg','Pacote']],
+ 'Alimentos':[['Arroz 5 kg','Pacote'],['Feijão 1 kg','Pacote'],['Macarrão 500 g','Pacote']],
+ 'Descartáveis':[['Copo descartável','Pacote'],['Marmita descartável','Pacote'],['Guardanapo','Pacote']],
+ 'Frios e laticínios':[['Queijo','Kg'],['Presunto','Kg'],['Leite 1 L','Unidade']],
+ 'Atacado':[['Fardo de refrigerante','Fardo'],['Caixa de biscoito','Caixa'],['Fardo de água','Fardo']],
+ 'Varejo':[['Produto unitário','Unidade']],
+ 'Novidades':[['Produto novo','Unidade']],
+ 'Mais vendidos':[['Produto campeão de vendas','Unidade']],
+ 'Ofertas':[['Produto em promoção','Unidade']],
+ 'Categorias principais':[['Produto principal','Unidade']],
+ 'Kits e combos':[['Kit promocional','Kit'],['Combo de produtos','Combo']],
+ 'Cimento e argamassa':[['Cimento 50 kg','Saco'],['Argamassa 20 kg','Saco'],['Rejunte','Pacote']],
+ 'Areia e brita':[['Areia','m³'],['Brita','m³'],['Pedrisco','m³']],
+ 'Elétrica':[['Fio elétrico','Metro'],['Tomada','Unidade'],['Disjuntor','Unidade']],
+ 'Hidráulica':[['Tubo PVC','Barra'],['Joelho PVC','Unidade'],['Registro','Unidade']],
+ 'Ferramentas':[['Trena','Unidade'],['Martelo','Unidade'],['Chave de fenda','Unidade']],
+ 'Pintura':[['Tinta 18 L','Lata'],['Rolo de pintura','Unidade'],['Pincel','Unidade']],
+ 'Acabamento':[['Piso cerâmico','m²'],['Revestimento','m²'],['Rodapé','Metro']],
+ 'Madeiras':[['Caibro','Metro'],['Ripa','Metro'],['Compensado','Chapa']],
+ 'Equipamentos de proteção':[['Luva de proteção','Par'],['Óculos de proteção','Unidade'],['Capacete','Unidade']],
+ 'Materiais de obra':[['Material de construção','Unidade']]
+};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function sectorFromProfile(profile){
+ const type=profile?.business_type||'other',detail=String(profile?.business_activity_detail||'').toLocaleLowerCase('pt-BR');
+ if(type==='restaurant'&&/(padaria|confeit|panifica)/.test(detail))return 'bakery';
+ return CATEGORY_MAP[type]?type:'other';
+}
+async function loadProfile(){
+ if(!companyId)return null;
+ try{const rows=await api('/rest/v1/company_business_profiles?select=business_type,business_activity_detail&company_id=eq.'+encodeURIComponent(companyId)+'&limit=1');return rows?.[0]||null}catch(e){return null}
+}
+async function ensureCategories(profile){
+ if(!profile||!companyId||!session?.user?.id)return {added:0,sector:null};
+ const sector=sectorFromProfile(profile);
+ if(!['owner','admin','manager'].includes(companyRole))return {added:0,sector};
+ const names=CATEGORY_MAP[sector]||CATEGORY_MAP.other;
+ const rows=await api('/rest/v1/product_categories?select=id,name&company_id=eq.'+encodeURIComponent(companyId)+'&limit=1000');
+ const existing=new Set((rows||[]).map(x=>String(x.name||'').trim().toLocaleLowerCase('pt-BR')));
+ let added=0;
+ for(const name of names){
+  if(existing.has(name.toLocaleLowerCase('pt-BR')))continue;
+  try{
+   await api('/rest/v1/product_categories',{method:'POST',body:{company_id:companyId,created_by:session.user.id,name,description:'Categoria inicial sugerida para '+sector,is_active:true}});
+   existing.add(name.toLocaleLowerCase('pt-BR'));added++;
+  }catch(error){
+   if(!/23505|duplicate|unique/i.test(error.message||''))throw error;
+  }
+ }
+ return {added,sector};
+}
+function renderSuggestions(){
+ if(!document||!erpCategories||!erpCategories.length)return;
+ const form=document.getElementById('erpForm');
+ if(!form||!form.elements.name||!form.elements.unit||!form.elements.category_id)return;
+ if(document.getElementById('geiProductSuggestions'))return;
+ const card=document.createElement('section');card.id='geiProductSuggestions';card.className='card gei-product-suggestions';
+ card.innerHTML='<div class="head"><div><h3>Catálogo de sugestões do meu ramo</h3><p class="muted">Escolha uma categoria para ver ideias de produtos. Nada é cadastrado nem entra no estoque até você preencher e salvar.</p></div></div><div class="field"><label for="geiSuggestionCategory">Categoria</label><select id="geiSuggestionCategory"><option value="">Selecione uma categoria...</option></select></div><div id="geiSuggestionItems" class="gei-suggestion-items"><span class="muted">Selecione uma categoria para visualizar sugestões.</span></div><small class="muted">As sugestões são exemplos editáveis. Confira unidade, código de barras, custo, preço e estoque antes de cadastrar.</small>';
+ const formCard=form.closest('.card');if(formCard)formCard.parentNode.insertBefore(card,formCard);
+ const select=card.querySelector('#geiSuggestionCategory'),host=card.querySelector('#geiSuggestionItems');
+ erpCategories.filter(c=>c.is_active!==false).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).forEach(c=>{const opt=document.createElement('option');opt.value=c.id;opt.textContent=c.name;select.appendChild(opt)});
+ const existingNames=new Set((erpRows||[]).map(p=>String(p.name||'').trim().toLocaleLowerCase('pt-BR')));
+ function draw(){
+  const category=erpCategories.find(c=>String(c.id)===select.value),items=category?(PRODUCTS[category.name]||[]):[];
+  host.innerHTML=items.length?items.map(([name,unit])=>'<button type="button" class="alt small gei-suggestion-item" data-name="'+esc(name)+'" data-unit="'+esc(unit)+'" '+(existingNames.has(name.toLocaleLowerCase('pt-BR'))?'disabled':'')+'><b>'+esc(name)+'</b><span>'+esc(unit)+(existingNames.has(name.toLocaleLowerCase('pt-BR'))?' · já cadastrado':' · usar sugestão')+'</span></button>').join(''):'<span class="muted">'+(category?'Ainda não há sugestões para esta categoria. Você pode cadastrar um item livremente.':'Selecione uma categoria para visualizar sugestões.')+'</span>';
+  host.querySelectorAll('[data-name]').forEach(btn=>btn.addEventListener('click',()=>{
+   form.elements.name.value=btn.dataset.name;
+   form.elements.unit.value=btn.dataset.unit;
+   form.elements.category_id.value=select.value;
+   form.elements.name.focus();
+   form.scrollIntoView({behavior:'smooth',block:'start'});
+  }));
+ }
+ select.addEventListener('change',draw);
+}
+async function runAfterProfileSave(){
+ const profile=await loadProfile();if(!profile)return;
+ const result=await ensureCategories(profile);
+ const status=document.getElementById('geiProfileStatus');
+ if(status&&result.added)status.textContent+=' '+result.added+' categorias iniciais do ramo foram preparadas no Estoque.';
+}
+function install(){
+ if(typeof window.geiSaveBusinessProfile==='function'&&!window.geiSaveBusinessProfile.__geiSectorWrapped){
+  const original=window.geiSaveBusinessProfile;
+  const wrapped=async function(){await original.apply(this,arguments);try{await runAfterProfileSave()}catch(error){const status=document.getElementById('geiProfileStatus');if(status)status.textContent+=' Não foi possível preparar as categorias automaticamente: '+error.message}};
+  wrapped.__geiSectorWrapped=true;window.geiSaveBusinessProfile=wrapped;
+ }
+ if(typeof erpRenderCrud==='function'&&!erpRenderCrud.__geiSectorWrapped){
+  const original=erpRenderCrud;
+  const wrapped=async function(page,options){await original.apply(this,arguments);if(page==='products'&&!options?.readOnly){try{const profile=await loadProfile();if(profile){await ensureCategories(profile);erpCategories=await erpLoad('product_categories')}renderSuggestions()}catch(error){console.warn('G.E.I360 catálogo por ramo:',error)}}};
+  wrapped.__geiSectorWrapped=true;erpRenderCrud=wrapped;
+ }
+ if(typeof erpRenderStock==='function'&&!erpRenderStock.__geiSectorWrapped){
+  const original=erpRenderStock;
+  const wrapped=async function(options){try{const profile=await loadProfile();if(profile)await ensureCategories(profile)}catch(error){console.warn('G.E.I360 categorias do ramo:',error)}const result=await original.apply(this,arguments);try{const [categories,products]=await Promise.all([erpLoad('product_categories'),erpLoad('products')]);const host=document.getElementById('view');if(host&&!document.getElementById('geiStockSections')){const section=document.createElement('section');section.id='geiStockSections';section.className='card';section.innerHTML='<div class="head"><div><h3>Seções do seu ramo</h3><p class="muted">Categorias organizadas para a atividade da empresa. Cadastre os produtos para que apareçam em cada seção.</p></div><button type="button" class="alt small" id="geiOpenProductCatalog">Ver catálogo de produtos</button></div><div class="gei-preset-chips">'+categories.filter(c=>c.is_active!==false).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).map(category=>{const count=products.filter(p=>String(p.category_id)===String(category.id)).length;return '<span><b>'+esc(category.name)+'</b> · '+count+' produto(s)</span>'}).join('')+'</div><small class="muted">As categorias não criam produtos nem alteram quantidades. Para escolher sugestões, abra o catálogo de produtos.</small>';const first=host.children[1]||null;host.insertBefore(section,first);document.getElementById('geiOpenProductCatalog').onclick=()=>setPage('products')}}catch(error){console.warn('G.E.I360 seções do estoque:',error)}return result};
+  wrapped.__geiSectorWrapped=true;erpRenderStock=wrapped;
+ }
+}
+install();
+})();
