@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gei360-shell-v68';
+const CACHE_NAME = 'gei360-shell-v69';
 const APP_SHELL = [
   './',
   './index.html',
@@ -11,7 +11,8 @@ const APP_SHELL = [
   './hr.js?v=20261119-07',
   './hr-time.js?v=20261123-01',
   './hr-time-compliance.js?v=20261123-01',
-  './business-profiles.js?v=20261116-02'
+  './business-profiles.js?v=20261116-02',
+  './sector-smart-stock.js?v=20261219-01'
 ];
 
 self.addEventListener('install', event => {
