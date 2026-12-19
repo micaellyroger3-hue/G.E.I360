@@ -162,7 +162,7 @@ function install(){
 .gei-stock-category-list{display:flex;flex-wrap:wrap;gap:7px;padding-top:8px}
 @media(max-width:650px){.gei-stock-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gei-stock-category{min-height:106px;padding:11px}}`;
   document.head.appendChild(style);
- }function install(){
+ }
  if(typeof window.geiSaveBusinessProfile==='function'&&!window.geiSaveBusinessProfile.__geiSectorWrapped){
   const original=window.geiSaveBusinessProfile;
   const wrapped=async function(){await original.apply(this,arguments);try{await runAfterProfileSave()}catch(error){const status=document.getElementById('geiProfileStatus');if(status)status.textContent+=' Não foi possível preparar as categorias automaticamente: '+error.message}};
