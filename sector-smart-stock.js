@@ -95,19 +95,19 @@ function sectorFromProfile(profile){
  return CATEGORY_MAP[type]?type:'other';
 }
 async function loadProfile(){
- if(!window.companyId)return null;
- try{const rows=await window.api('/rest/v1/company_business_profiles?select=business_type,business_activity_detail&company_id=eq.'+encodeURIComponent(window.companyId)+'&limit=1');return rows?.[0]||null}catch(e){return null}
+ if(!companyId)return null;
+ try{const rows=await api('/rest/v1/company_business_profiles?select=business_type,business_activity_detail&company_id=eq.'+encodeURIComponent(companyId)+'&limit=1');return rows?.[0]||null}catch(e){return null}
 }
 async function ensureCategories(profile){
- if(!profile||!window.companyId||!window.session?.user?.id)return {added:0,sector:null};
+ if(!profile||!companyId||!session?.user?.id)return {added:0,sector:null};
  const sector=sectorFromProfile(profile),names=CATEGORY_MAP[sector]||CATEGORY_MAP.other;
- const rows=await window.api('/rest/v1/product_categories?select=id,name&company_id=eq.'+encodeURIComponent(window.companyId)+'&limit=1000');
+ const rows=await api('/rest/v1/product_categories?select=id,name&company_id=eq.'+encodeURIComponent(companyId)+'&limit=1000');
  const existing=new Set((rows||[]).map(x=>String(x.name||'').trim().toLocaleLowerCase('pt-BR')));
  let added=0;
  for(const name of names){
   if(existing.has(name.toLocaleLowerCase('pt-BR')))continue;
   try{
-   await window.api('/rest/v1/product_categories',{method:'POST',body:{company_id:window.companyId,created_by:window.session.user.id,name,description:'Categoria inicial sugerida para '+sector,is_active:true}});
+   await api('/rest/v1/product_categories',{method:'POST',body:{company_id:companyId,created_by:session.user.id,name,description:'Categoria inicial sugerida para '+sector,is_active:true}});
    existing.add(name.toLocaleLowerCase('pt-BR'));added++;
   }catch(error){
    if(!/23505|duplicate|unique/i.test(error.message||''))throw error;
@@ -116,7 +116,7 @@ async function ensureCategories(profile){
  return {added,sector};
 }
 function renderSuggestions(){
- if(!window.document||!window.erpCategories||!window.erpCategories.length)return;
+ if(!document||!erpCategories||!erpCategories.length)return;
  const form=document.getElementById('erpForm');
  if(!form||!form.elements.name||!form.elements.unit||!form.elements.category_id)return;
  if(document.getElementById('geiProductSuggestions'))return;
@@ -124,10 +124,10 @@ function renderSuggestions(){
  card.innerHTML='<div class="head"><div><h3>Catálogo de sugestões do meu ramo</h3><p class="muted">Escolha uma categoria para ver ideias de produtos. Nada é cadastrado nem entra no estoque até você preencher e salvar.</p></div></div><div class="field"><label for="geiSuggestionCategory">Categoria</label><select id="geiSuggestionCategory"><option value="">Selecione uma categoria...</option></select></div><div id="geiSuggestionItems" class="gei-suggestion-items"><span class="muted">Selecione uma categoria para visualizar sugestões.</span></div><small class="muted">As sugestões são exemplos editáveis. Confira unidade, código de barras, custo, preço e estoque antes de cadastrar.</small>';
  const formCard=form.closest('.card');if(formCard)formCard.parentNode.insertBefore(card,formCard);
  const select=card.querySelector('#geiSuggestionCategory'),host=card.querySelector('#geiSuggestionItems');
- window.erpCategories.filter(c=>c.is_active!==false).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).forEach(c=>{const opt=document.createElement('option');opt.value=c.id;opt.textContent=c.name;select.appendChild(opt)});
- const existingNames=new Set((window.erpRows||[]).map(p=>String(p.name||'').trim().toLocaleLowerCase('pt-BR')));
+ erpCategories.filter(c=>c.is_active!==false).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).forEach(c=>{const opt=document.createElement('option');opt.value=c.id;opt.textContent=c.name;select.appendChild(opt)});
+ const existingNames=new Set((erpRows||[]).map(p=>String(p.name||'').trim().toLocaleLowerCase('pt-BR')));
  function draw(){
-  const category=window.erpCategories.find(c=>String(c.id)===select.value),items=category?(PRODUCTS[category.name]||[]):[];
+  const category=erpCategories.find(c=>String(c.id)===select.value),items=category?(PRODUCTS[category.name]||[]):[];
   host.innerHTML=items.length?items.map(([name,unit])=>'<button type="button" class="alt small gei-suggestion-item" data-name="'+esc(name)+'" data-unit="'+esc(unit)+'" '+(existingNames.has(name.toLocaleLowerCase('pt-BR'))?'disabled':'')+'><b>'+esc(name)+'</b><span>'+esc(unit)+(existingNames.has(name.toLocaleLowerCase('pt-BR'))?' · já cadastrado':' · usar sugestão')+'</span></button>').join(''):'<span class="muted">'+(category?'Ainda não há sugestões para esta categoria. Você pode cadastrar um item livremente.':'Selecione uma categoria para visualizar sugestões.')+'</span>';
   host.querySelectorAll('[data-name]').forEach(btn=>btn.addEventListener('click',()=>{
    form.elements.name.value=btn.dataset.name;
@@ -151,15 +151,15 @@ function install(){
   const wrapped=async function(){await original.apply(this,arguments);try{await runAfterProfileSave()}catch(error){const status=document.getElementById('geiProfileStatus');if(status)status.textContent+=' Não foi possível preparar as categorias automaticamente: '+error.message}};
   wrapped.__geiSectorWrapped=true;window.geiSaveBusinessProfile=wrapped;
  }
- if(typeof window.erpRenderCrud==='function'&&!window.erpRenderCrud.__geiSectorWrapped){
-  const original=window.erpRenderCrud;
+ if(typeof erpRenderCrud==='function'&&!erpRenderCrud.__geiSectorWrapped){
+  const original=erpRenderCrud;
   const wrapped=async function(page,options){await original.apply(this,arguments);if(page==='products'&&!options?.readOnly){try{const profile=await loadProfile();if(profile)await ensureCategories(profile);renderSuggestions()}catch(error){console.warn('G.E.I360 catálogo por ramo:',error)}}};
-  wrapped.__geiSectorWrapped=true;window.erpRenderCrud=wrapped;
+  wrapped.__geiSectorWrapped=true;erpRenderCrud=wrapped;
  }
- if(typeof window.erpRenderStock==='function'&&!window.erpRenderStock.__geiSectorWrapped){
-  const original=window.erpRenderStock;
+ if(typeof erpRenderStock==='function'&&!erpRenderStock.__geiSectorWrapped){
+  const original=erpRenderStock;
   const wrapped=async function(options){try{const profile=await loadProfile();if(profile)await ensureCategories(profile)}catch(error){console.warn('G.E.I360 categorias do ramo:',error)}return original.apply(this,arguments)};
-  wrapped.__geiSectorWrapped=true;window.erpRenderStock=wrapped;
+  wrapped.__geiSectorWrapped=true;erpRenderStock=wrapped;
  }
 }
 install();
