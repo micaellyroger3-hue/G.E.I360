@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 const html = fs.readFileSync('index.html', 'utf8');
 const modules = fs.readFileSync('modules.js', 'utf8');
 const profiles = fs.readFileSync('business-profiles.js', 'utf8');
+const sectorCatalog = fs.readFileSync('sector-smart-stock.js', 'utf8');
 const hr = fs.readFileSync('hr.js', 'utf8');
 const hrTime = fs.readFileSync('hr-time.js', 'utf8');
 const hrTimeCompliance = fs.readFileSync('hr-time-compliance.js', 'utf8');
@@ -14,6 +15,7 @@ const functionConfig = fs.readFileSync('supabase/config.toml', 'utf8');
 
 new Function(modules);
 new Function(profiles);
+new Function(sectorCatalog);
 new Function(hr);
 new Function(hrTime);
 new Function(hrTimeCompliance);
@@ -52,6 +54,11 @@ assert.ok(html.includes("navigator.serviceWorker.register('./sw.js')"), 'Service
 const version = html.match(/modules\.js\?v=([^"']+)/)?.[1];
 assert.ok(version, 'Versioned modules.js asset missing');
 assert.ok(worker.includes('./modules.js?v=' + version), 'Service worker must cache the current modules.js version');
+const sectorCatalogVersion = html.match(/sector-smart-stock\\.js\\?v=([^\"']+)/)?.[1];
+assert.ok(sectorCatalogVersion && worker.includes('./sector-smart-stock.js?v=' + sectorCatalogVersion), 'Sector smart stock catalog must be versioned and cached by the PWA');
+assert.ok(sectorCatalog.includes('async function ensureCategories') && sectorCatalog.includes('company_id:companyId') && sectorCatalog.includes('existing.has(name.toLocaleLowerCase'), 'Sector categories must be company-scoped and idempotent');
+assert.ok(sectorCatalog.includes('Catálogo de sugestões do meu ramo') && sectorCatalog.includes('erpCategories=await erpLoad'), 'Product suggestions must load after sector categories without creating products automatically');
+assert.ok(sectorCatalog.includes('stock_quantity') === false, 'Sector suggestions must not set stock quantities');
 const pdvCssVersion = html.match(/pdv-mobile\.css\?v=([^"']+)/)?.[1];
 assert.ok(pdvCssVersion && worker.includes('./pdv-mobile.css?v=' + pdvCssVersion), 'Hybrid PDV stylesheet must be versioned and cached by the PWA');
 assert.ok(worker.includes('if (url.origin !== self.location.origin) return'), 'Service worker must not intercept external APIs');
