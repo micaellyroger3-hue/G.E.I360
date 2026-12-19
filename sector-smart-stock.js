@@ -175,9 +175,77 @@ function install(){
  }
  if(typeof erpRenderStock==='function'&&!erpRenderStock.__geiSectorWrapped){
   const original=erpRenderStock;
-  const wrapped=async function(options){const profile=await loadProfile();try{if(profile)await ensureCategories(profile)}catch(error){console.warn('G.E.I360 categorias do ramo:',error)}const result=await original.apply(this,arguments);try{const [categories,products]=await Promise.all([erpLoad('product_categories'),erpLoad('products')]);const host=document.getElementById('view');if(host){document.getElementById('geiStockSections')?.remove();const section=document.createElement('section');section.id='geiStockSections';section.className='card gei-stock-sections';const activeCategories=categories.filter(c=>c.is_active!==false);const sector=sectorFromProfile(profile);const preferred=(CATEGORY_MAP[sector]||[]).map(name=>activeCategories.find(c=>c.name.toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR'))).filter(Boolean);const ordered=[...preferred,...activeCategories.filter(c=>!preferred.some(p=>p.id===c.id)).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'))];const priorityNames=sector==='grocery'?['Bebidas','Mercearia','Laticínios','Frios','Higiene e limpeza','Congelados']:[];const primary=priorityNames.length?priorityNames.map(name=>activeCategories.find(c=>c.name.toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR'))).filter(Boolean).concat(ordered.filter(c=>!priorityNames.some(name=>name.toLocaleLowerCase('pt-BR')===c.name.toLocaleLowerCase('pt-BR')))).slice(0,6):ordered.slice(0,6);section.innerHTML='<div class="head"><div><h3>Seções do seu ramo</h3><p class="muted">Toque em uma seção para cadastrar um produto diretamente nela.</p></div><button type="button" class="alt small" id="geiAddStockCategory">+ Categoria</button></div><div class="gei-stock-category-grid">'+primary.map(category=>{const count=products.filter(p=>String(p.category_id)===String(category.id)).length;return '<button type="button" class="gei-stock-category" data-gei-stock-category="'+esc(category.id)+'"><span class="gei-stock-category-name">'+esc(category.name)+'</span><strong>'+count+'</strong><small>'+ (count===1?'produto':'produtos')+'</small><span class="gei-stock-category-action">+ Cadastrar produto</span></button>'}).join('')+'</div>'+(ordered.length>primary.length?'<details class="gei-stock-more"><summary>Ver todas as '+ordered.length+' categorias</summary><div class="gei-stock-category-list">'+ordered.filter(category=>!primary.some(item=>String(item.id)===String(category.id))).map(category=>'<button type="button" class="alt small" data-gei-stock-category="'+esc(category.id)+'">'+esc(category.name)+' · '+products.filter(p=>String(p.category_id)===String(category.id)).length+'</button>').join('')+'</div></details>':'')+'<small class="muted">Os produtos existentes e os saldos são preservados. As categorias extras continuam disponíveis.</small>';host.prepend(section);section.querySelectorAll('[data-gei-stock-category]').forEach(button=>button.addEventListener('click',async()=>{const categoryId=button.dataset.geiStockCategory;await setPage('products');const form=document.getElementById('erpForm');const categoryField=form?.elements?.category_id;if(categoryField){categoryField.value=categoryId;categoryField.dispatchEvent(new Event('change',{bubbles:true}));}const nameField=form?.elements?.name;if(nameField){nameField.focus();form.scrollIntoView({behavior:'smooth',block:'start'});}}));document.getElementById('geiAddStockCategory').onclick=()=>setPage('categories')}}catch(error){console.warn('G.E.I360 seções do estoque:',error)}return result};
+  const wrapped=async function(options){const profile=await loadProfile();try{if(profile)await ensureCategories(profile)}catch(error){console.warn('G.E.I360 categorias do ramo:',error)}const result=await original.apply(this,arguments);try{const [categories,products]=await Promise.all([erpLoad('product_categories'),erpLoad('products')]);const host=document.getElementById('view');if(host){document.getElementById('geiStockSections')?.remove();const section=document.createElement('section');section.id='geiStockSections';section.className='card gei-stock-sections';const activeCategories=categories.filter(c=>c.is_active!==false);const sector=sectorFromProfile(profile);const preferred=(CATEGORY_MAP[sector]||[]).map(name=>activeCategories.find(c=>c.name.toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR'))).filter(Boolean);const ordered=[...preferred,...activeCategories.filter(c=>!preferred.some(p=>p.id===c.id)).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'))];const priorityNames=sector==='grocery'?['Bebidas','Mercearia','Laticínios','Frios','Higiene e limpeza','Congelados']:[];const primary=priorityNames.length?priorityNames.map(name=>activeCategories.find(c=>c.name.toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR'))).filter(Boolean).concat(ordered.filter(c=>!priorityNames.some(name=>name.toLocaleLowerCase('pt-BR')===c.name.toLocaleLowerCase('pt-BR')))).slice(0,6):ordered.slice(0,6);section.innerHTML='<div class="head"><div><h3>Seções do seu ramo</h3><p class="muted">Toque em uma seção para cadastrar um produto diretamente nela.</p></div><button type="button" class="alt small" id="geiAddStockCategory">+ Categoria</button></div><div class="gei-stock-category-grid">'+primary.map(category=>{const count=products.filter(p=>String(p.category_id)===String(category.id)).length;return '<button type="button" class="gei-stock-category" data-gei-stock-category="'+esc(category.id)+'"><span class="gei-stock-category-name">'+esc(category.name)+'</span><strong>'+count+'</strong><small>'+ (count===1?'produto':'produtos')+'</small><span class="gei-stock-category-action">+ Cadastrar produto</span></button>'}).join('')+'</div>'+(ordered.length>primary.length?'<details class="gei-stock-more"><summary>Ver todas as '+ordered.length+' categorias</summary><div class="gei-stock-category-list">'+ordered.filter(category=>!primary.some(item=>String(item.id)===String(category.id))).map(category=>'<button type="button" class="alt small" data-gei-stock-category="'+esc(category.id)+'">'+esc(category.name)+' · '+products.filter(p=>String(p.category_id)===String(category.id)).length+'</button>').join('')+'</div></details>':'')+'<small class="muted">Os produtos existentes e os saldos são preservados. As categorias extras continuam disponíveis.</small>';host.prepend(section);section.querySelectorAll('[data-gei-stock-category]').forEach(button=>button.addEventListener('click',()=>window.geiOpenStockCategory(button.dataset.geiStockCategory)));document.getElementById('geiAddStockCategory').onclick=()=>setPage('categories')}}catch(error){console.warn('G.E.I360 seções do estoque:',error)}return result};
   wrapped.__geiSectorWrapped=true;erpRenderStock=wrapped;
  }
 }
+
+/* Navegação por departamento: categoria -> catálogo filtrado -> cadastro */
+let geiStockSelectedCategory=null;
+const geiStockEmoji={'Bebidas':'🥤','Mercearia':'🛒','Laticínios':'🥛','Frios':'🧀','Higiene e limpeza':'🧴','Congelados':'❄️'};
+function geiStockCategoryName(id){return (erpCategories||[]).find(c=>String(c.id)===String(id))?.name||'Categoria'}
+function geiStockApplyCategoryView(){
+ const id=geiStockSelectedCategory;if(!id||erpPage!=='products')return;
+ const category=(erpCategories||[]).find(c=>String(c.id)===String(id));if(!category){geiStockSelectedCategory=null;return}
+ const view=document.getElementById('view'),form=document.getElementById('erpForm'),formCard=form?.closest('.card');
+ if(!view||!form||!formCard)return;
+ document.getElementById('geiStockCategoryHeader')?.remove();
+ const header=document.createElement('section');header.id='geiStockCategoryHeader';header.className='card gei-stock-category-header';
+ header.innerHTML='<div class="gei-stock-category-top"><button type="button" class="alt small" id="geiStockBack">← Voltar às seções</button><span class="gei-stock-dept-icon">'+(geiStockEmoji[category.name]||'📦')+'</span></div><h2>'+esc(category.name)+'</h2><p class="muted">Produtos cadastrados nesta seção. O cadastro já ficará vinculado a '+esc(category.name)+'.</p><button type="button" id="geiStockNewProduct">+ Cadastrar novo produto</button>';
+ view.prepend(header);
+ const field=form.elements.category_id,fieldWrap=field?.closest('.field');
+ if(field){field.value=String(id);field.dispatchEvent(new Event('change',{bubbles:true}));}
+ if(fieldWrap)fieldWrap.classList.add('gei-stock-category-fixed');
+ formCard.style.display='none';
+ header.querySelector('#geiStockBack').onclick=()=>{geiStockSelectedCategory=null;setPage('stock')};
+ header.querySelector('#geiStockNewProduct').onclick=()=>{formCard.style.display='block';if(field){field.value=String(id)}const name=form.elements.name;if(name)name.focus();formCard.scrollIntoView({behavior:'smooth',block:'start'})};
+ document.getElementById('geiProductSuggestions')?.remove();
+ view.querySelectorAll('.gei-bundle-manager').forEach(el=>el.remove());
+ const tier=view.querySelector('#tierSave')?.closest('.card');tier?.remove();
+ const search=document.getElementById('erpSearch')?.closest('.toolbar');if(search)search.classList.add('gei-stock-category-search');
+ const table=document.getElementById('erpTable');if(table)table.classList.add('gei-stock-category-table');
+}
+window.geiOpenStockCategory=async function(categoryId){
+ geiStockSelectedCategory=String(categoryId);
+ await setPage('products');
+ geiStockApplyCategoryView();
+};
+if(typeof erpDraw==='function'&&!erpDraw.__geiCategoryFilter){
+ const originalDraw=erpDraw;
+ const wrappedDraw=function(){
+  if(geiStockSelectedCategory&&erpPage==='products'){
+   const all=erpRows,selected=all.filter(p=>String(p.category_id)===String(geiStockSelectedCategory));
+   erpRows=selected;try{return originalDraw.apply(this,arguments)}finally{erpRows=all}
+  }
+  return originalDraw.apply(this,arguments);
+ };
+ wrappedDraw.__geiCategoryFilter=true;erpDraw=wrappedDraw;
+}
+if(typeof erpRenderCrud==='function'&&!erpRenderCrud.__geiCategoryView){
+ const originalCrud=erpRenderCrud;
+ const wrappedCrud=async function(page,options){
+  if(page!=='products')geiStockSelectedCategory=null;
+  const result=await originalCrud.apply(this,arguments);
+  if(page==='products'&&geiStockSelectedCategory){
+   geiStockApplyCategoryView();
+   const form=document.getElementById('erpForm'),field=form?.elements?.category_id;
+   if(field){field.value=String(geiStockSelectedCategory);const wrap=field.closest('.field');if(wrap)wrap.classList.add('gei-stock-category-fixed')}
+   if(typeof erpDraw==='function')erpDraw();
+  }
+  return result;
+ };
+ wrappedCrud.__geiCategoryView=true;erpRenderCrud=wrappedCrud;
+}
+if(typeof erpEdit==='function'&&!erpEdit.__geiCategoryEdit){
+ const originalEdit=erpEdit;
+ const wrappedEdit=function(id){const card=document.getElementById('erpForm')?.closest('.card');if(card)card.style.display='block';const result=originalEdit.apply(this,arguments);const field=document.getElementById('erpForm')?.elements?.category_id;if(field&&geiStockSelectedCategory)field.value=String(geiStockSelectedCategory);return result};
+ wrappedEdit.__geiCategoryEdit=true;erpEdit=wrappedEdit;
+}
+if(!document.getElementById('geiStockCategoryViewStyles')){
+ const style=document.createElement('style');style.id='geiStockCategoryViewStyles';
+ style.textContent=`.gei-stock-category-header{margin-bottom:12px}.gei-stock-category-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.gei-stock-dept-icon{font-size:30px}.gei-stock-category-header h2{margin:8px 0 4px;font-size:22px}.gei-stock-category-fixed{display:none!important}.gei-stock-category-search{margin-top:12px}.gei-stock-category-table .empty{padding:22px;text-align:center}.gei-stock-category-grid .gei-stock-category{align-items:center;text-align:center;justify-content:center;gap:8px}.gei-stock-category-grid .gei-stock-category-name{font-size:13px}.gei-stock-category-grid .gei-stock-category-action{margin-top:4px}`;
+ document.head.appendChild(style);
+}
+
 install();
 })();
