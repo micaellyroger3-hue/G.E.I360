@@ -142,7 +142,7 @@ async function restoreSession(){
   }
   try{localStorage.removeItem(SESSION_KEY)}catch(_){}session=null;showLogin();return;
  }
- try{await loadCompanies();await showApp();await render()}
+ try{await loadCompanies();await showApp();await render();if(window.GEI360Offline?.syncQueuedSales)window.GEI360Offline.syncQueuedSales().catch(error=>console.warn('G.E.I360: sincronização offline pendente.',error))}
  catch(e){await showApp();message($('view'),'Não foi possível carregar os dados da empresa. Verifique a conexão e tente novamente. '+e.message,'notice')}
 }
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
