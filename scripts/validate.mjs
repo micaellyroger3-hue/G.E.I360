@@ -91,7 +91,7 @@ assert.ok(html.includes("if(!navigator.onLine){") && html.includes("verb==='GET'
 assert.ok(html.includes('beforeinstallprompt'), 'Install prompt handling missing');
 assert.ok(/gei360-shell-v[0-9]+/.test(worker), 'Offline shell cache version missing');
 assert.ok(html.includes('session=JSON.parse(raw)') && html.includes('session=saved;') && html.includes('setOfflineNotice(true)'), 'Offline session preservation missing');
-assert.ok(worker.includes('offline-manager.js?v=20261220-01') && worker.includes('gei360-shell-v79'), 'Offline manager must be included in the current PWA shell');
+assert.ok(worker.includes('offline-manager.js?v=20261220-01') && worker.includes('gei360-shell-v80'), 'Offline manager must be included in the current PWA shell');
 assert.ok(html.includes("shell.classList.toggle('offline-active',!!show)") && html.includes("workspace.classList.toggle('hidden',!show)") && html.includes("view.classList.toggle('hidden',!!show)"), 'Offline mode must render an isolated workspace instead of the online module navigation');
 assert.ok(html.includes("hideOfflineMode();setOfflineNotice(true);if(window.GEI360Offline?.render)window.GEI360Offline.render();return;") && !html.includes("hideOfflineMode();setOfflineNotice(true);await render();if(window.GEI360Offline?.render)"), 'Offline session restoration must not call the online dashboard/module permission gate');
 assert.ok(html.includes("offlineOpenWorkspace") && html.includes("setOfflineNotice(true);if(window.GEI360Offline?.render)window.GEI360Offline.render();host.scrollIntoView"), 'Offline workspace action must open the offline workspace without toggling back to blocked navigation');
