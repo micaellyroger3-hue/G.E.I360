@@ -1,7 +1,8 @@
-const CACHE_NAME = 'gei360-shell-v74';
+const CACHE_NAME = 'gei360-shell-v75';
 const APP_SHELL = [
   './',
   './index.html',
+  './offline-manager.js?v=20261220-01',
   './manifest.webmanifest',
   './icon.svg',
   './modules.js?v=20261212-cash-clarity-03',
