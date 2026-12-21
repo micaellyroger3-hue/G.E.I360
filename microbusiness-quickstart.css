@@ -1,0 +1,16 @@
+.gei-solo-start-guide{margin:0 0 14px;border:1px solid #dbe7e2;background:#fbfefd}
+.gei-solo-start-guide>summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center;list-style:none;padding:2px 0}
+.gei-solo-start-guide>summary::-webkit-details-marker{display:none}
+.gei-solo-start-guide>summary:after{content:"＋";margin-left:auto;color:#16866d;font-weight:800}
+.gei-solo-start-guide[open]>summary:after{content:"−"}
+.gei-solo-guide-body{padding-top:10px}
+.gei-solo-guide-body p{margin:0 0 8px}
+.gei-solo-guide-body ol{margin:8px 0 12px;padding-left:22px}
+.gei-solo-guide-body li{margin:5px 0}
+.gei-solo-guide-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.gei-solo-guide-actions button{min-height:42px}
+@media(max-width:600px){
+ .gei-solo-start-guide{padding:13px}
+ .gei-solo-guide-actions{display:grid;grid-template-columns:1fr}
+ .gei-solo-guide-actions button{width:100%}
+}
