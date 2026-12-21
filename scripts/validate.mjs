@@ -10,6 +10,7 @@ const hrTime = fs.readFileSync('hr-time.js', 'utf8');
 const hrTimeCompliance = fs.readFileSync('hr-time-compliance.js', 'utf8');
 const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
 const worker = fs.readFileSync('sw.js', 'utf8');
+const offlineManager = fs.readFileSync('offline-manager.js', 'utf8');
 const inviteFunction = fs.readFileSync('supabase/functions/invite-company-member/index.ts', 'utf8');
 const functionConfig = fs.readFileSync('supabase/config.toml', 'utf8');
 
@@ -19,6 +20,7 @@ new Function(sectorCatalog);
 new Function(hr);
 new Function(hrTime);
 new Function(hrTimeCompliance);
+new Function(offlineManager);
 const inlineScripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1]).filter(source => source.trim());
 assert.ok(inlineScripts.length > 0, 'index.html must contain application scripts');
@@ -75,10 +77,14 @@ assert.ok(modules.includes('payload={},oldRow'), 'Updates must not resend compan
 assert.ok(html.includes('id="offlineMode"') && html.includes('MODO OFFLINE'), 'Offline launch screen missing');
 assert.ok(html.includes("window.addEventListener('offline',showOfflineMode)"), 'Offline event handling missing');
 assert.ok(html.includes("window.addEventListener('online'"), 'Online recovery handling missing');
-assert.ok(html.includes("if(!navigator.onLine)throw Error('Modo offline"), 'Offline data access guard missing');
+assert.ok(html.includes("if(!navigator.onLine){") && html.includes("verb==='GET'&&auth&&isOfflineCacheable(path)") && html.includes('Modo offline somente para consulta'), 'Offline data access guard missing');
 assert.ok(html.includes('beforeinstallprompt'), 'Install prompt handling missing');
 assert.ok(/gei360-shell-v[0-9]+/.test(worker), 'Offline shell cache version missing');
-assert.ok(html.includes('session=saved;showOfflineMode();return;'), 'Offline session preservation missing');
+assert.ok(html.includes('session=JSON.parse(raw)') && html.includes('session=saved;') && html.includes('setOfflineNotice(true)'), 'Offline session preservation missing');
+assert.ok(worker.includes('offline-manager.js?v=20261220-01') && worker.includes('gei360-shell-v76'), 'Offline manager must be included in the current PWA shell');
+assert.ok(offlineManager.includes('create_sale_cart_checkout') && offlineManager.includes('checkout_key') && offlineManager.includes("status='needs_review'"), 'Offline sales must use the idempotent checkout and review state');
+assert.ok(offlineManager.includes("offline-sales:") && offlineManager.includes('company.user_id') && modules.includes("String(session?.user?.id||'unknown')+':'+companyId"), 'Offline sales cache must be isolated by user and company');
+assert.ok(html.includes('24*60*60*1000') && html.includes('clearOfflineResponses'), 'Offline read cache must expire and clear on logout');
 assert.ok(!/service_role|sb_secret_/i.test(html + modules), 'Private Supabase key found in browser code');
 
 for (const file of [

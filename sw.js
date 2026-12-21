@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gei360-shell-v75';
+const CACHE_NAME = 'gei360-shell-v76';
 const APP_SHELL = [
   './',
   './index.html',
