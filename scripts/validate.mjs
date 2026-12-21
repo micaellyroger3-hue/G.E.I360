@@ -104,7 +104,7 @@ assert.ok(html.includes('24*60*60*1000') && html.includes('clearOfflineResponses
 assert.ok(html.includes('microbusiness-quickstart.js?v=20261220-01') && html.includes('microbusiness-quickstart.css?v=20261220-01') && worker.includes('./microbusiness-quickstart.js?v=20261220-01') && worker.includes('./microbusiness-quickstart.css?v=20261220-01'), 'Microbusiness quick-start assets must be loaded and cached');
 assert.ok(quickstart.includes('Começar a operar — guia rápido') && quickstart.includes("['owner','admin','manager']") && quickstart.includes("setPage('products')"), 'Quick-start guide must be limited to managers and provide the product shortcut');
 assert.ok(html.includes('solo-pdv-quick-checkout.js?v=20261220-01') && html.includes('solo-pdv-quick-checkout.css?v=20261220-01') && worker.includes('./solo-pdv-quick-checkout.js?v=20261220-01') && worker.includes('./solo-pdv-quick-checkout.css?v=20261220-01'), 'Solo PDV assets must be loaded and cached');
-assert.ok(soloPdvQuickCheckout.includes('gei-solo-sale-options') && soloPdvQuickCheckout.includes('data-label') && soloPdvQuickCheckout.includes('__geiSoloCartObserver'), 'Solo PDV must simplify optional fields and label the mobile cart without leaking observers');
+assert.ok(soloPdvQuickCheckout.includes('gei-solo-sale-options') && soloPdvQuickCheckout.includes('dataset.label') && soloPdvQuickCheckout.includes('__geiSoloCartObserver'), 'Solo PDV must simplify optional fields and label the mobile cart without leaking observers');
 assert.ok(!/service_role|sb_secret_/i.test(html + modules), 'Private Supabase key found in browser code');
 
 for (const file of [
