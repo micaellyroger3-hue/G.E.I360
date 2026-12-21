@@ -118,6 +118,7 @@ const SESSION_KEY='gei360_session';
 function saveSession(value){session=value;try{localStorage.setItem(SESSION_KEY,JSON.stringify(value))}catch(e){}}
 function showOfflineMode(){
  $('auth').classList.add('hidden');$('app').classList.add('hidden');$('offlineMode').classList.remove('hidden');
+ if(window.GEI360Offline?.render)window.GEI360Offline.render();
 }
 function hideOfflineMode(){$('offlineMode').classList.add('hidden')}
 function showLogin(){hideOfflineMode();$('app').classList.add('hidden');$('auth').classList.remove('hidden')}
