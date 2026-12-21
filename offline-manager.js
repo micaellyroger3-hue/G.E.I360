@@ -45,7 +45,7 @@
    '<label>Quantidade<input id="offlineQty" type="number" min="0.001" step="0.001" value="1" inputmode="decimal"></label></div>'+
    '<button type="button" id="offlineAddItem">Adicionar ao carrinho</button><div id="offlineCart" class="offline-cart">Carrinho vazio.</div>'+
    
-   '<label>Pagamento<select id="offlinePayment"><option value="pix">Pix</option><option value="cash">Dinheiro</option><option value="debit">Cartão de débito</option><option value="credit">Cartão de crédito</option><option value="transfer">Transferência</option><option value="other">Outro</option></select></label>'+
+   '<div class="offline-pdv-grid"><label>Pagamento<select id="offlinePayment"><option value="pix">Pix</option><option value="cash">Dinheiro</option><option value="debit">Cartão de débito</option><option value="credit">Cartão de crédito</option><option value="transfer">Transferência</option><option value="other">Outro</option></select></label>'+
    '<label id="offlineCashSessionWrap">Caixa aberto<select id="offlineCashSession"><option value="">Selecione um caixa aberto</option>'+cashOptions+'</select></label>'+
    '<label>Valor recebido em dinheiro<input id="offlineCashReceived" type="number" min="0" step="0.01" value="0" inputmode="decimal"></label>'+
    '<label>Desconto (R$)<input id="offlineDiscount" type="number" min="0" step="0.01" value="0" inputmode="decimal"></label>'+
