@@ -105,7 +105,19 @@
 .password-input-wrap input{flex:1;min-width:0}
 .password-visibility{width:46px;min-width:46px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--line,#d7dfdc);border-radius:10px;background:#fff;color:#42534d;cursor:pointer}
 .password-visibility:focus-visible{outline:3px solid #16866d55;outline-offset:2px}
-.password-visibility:hover{background:#f1f7f4}\n</style><link rel="stylesheet" href="./pdv-mobile.css?v=20261203-pdv-scan-01"><link rel="stylesheet" href="./microbusiness-quickstart.css?v=20261220-01"><link rel="stylesheet" href="./solo-pdv-quick-checkout.css?v=20261220-01"></head><body>
+.password-visibility:hover{background:#f1f7f4}\n
+/* Modo offline isolado: não renderiza módulos que dependem do catálogo online de permissões. */
+.shell.offline-active .side{display:none!important}
+.shell.offline-active .main{width:100%;max-width:100%;margin:0}
+.shell.offline-active .top{position:sticky;top:0;z-index:5;background:var(--card,#fff)}
+.shell.offline-active #view{display:none!important}
+.shell.offline-active #offlineWorkspace{display:block!important;margin:14px 0;padding:16px;max-width:900px}
+.shell.offline-active #offlineReadOnlyNotice{position:sticky;top:0;z-index:6}
+.shell.offline-active .offline-workspace h2{font-size:18px}
+.shell.offline-active .offline-pdv{background:#fff;border:1px solid #e5eaf1;border-radius:12px;padding:14px}
+@media(max-width:600px){.shell.offline-active .content{padding:10px}.shell.offline-active #offlineWorkspace{padding:12px;margin:10px 0}.shell.offline-active .offline-pdv-grid{grid-template-columns:1fr}}
+
+</style><link rel="stylesheet" href="./pdv-mobile.css?v=20261203-pdv-scan-01"><link rel="stylesheet" href="./microbusiness-quickstart.css?v=20261220-01"><link rel="stylesheet" href="./solo-pdv-quick-checkout.css?v=20261220-01"></head><body>
 <section id="auth" class="login"><div class="loginbox"><div class="brand">G.E.I<b>360</b></div><h2 id="authTitle">Acesse sua plataforma</h2><p class="muted">Gestão empresarial integrada</p><div id="authMessage"></div><form id="authForm"><div class="field"><label>E-mail</label><input id="email" type="email" autocomplete="email" required></div><div class="field"><label for="password">Senha</label><div class="password-input-wrap"><input id="password" type="password" minlength="6" autocomplete="current-password" required><button id="togglePasswordVisibility" class="password-visibility" type="button" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div></div><button id="authSubmit" style="width:100%">Entrar</button></form><button class="alt" id="toggleAuth" style="width:100%;margin-top:9px">Criar uma conta</button><button class="alt" id="forgotPassword" type="button" style="width:100%;margin-top:7px">Esqueci minha senha</button></div></section>
 <section id="offlineMode" class="offline-screen hidden" role="status" aria-live="polite"><div class="offline-card"><div class="offline-mark">G.E.I<b>360</b></div><div class="offline-state"><span class="offline-dot"></span> MODO OFFLINE</div><h1>Aplicativo aberto sem internet</h1><p>A estrutura básica do G.E.I360 está disponível, mas os módulos e dados da empresa ficam bloqueados até a conexão voltar.</p><ul><li>Nenhum dado empresarial é carregado nesta tela.</li><li>Nenhuma consulta, alteração ou envio é realizado sem conexão.</li><li>Quando a internet voltar, toque em tentar novamente.</li></ul><div class="offline-actions"><button id="offlineRetry" type="button">Tentar novamente</button><button id="offlineInstall" class="alt" type="button" hidden>Instalar aplicativo</button></div><p class="muted" style="font-size:11px;margin-top:18px">No Android: use “Instalar app” ou “Adicionar à tela inicial” no menu do navegador. No computador: use o ícone de instalação na barra de endereço, quando disponível.</p></div></section>
 <div id="app" class="shell hidden"><div id="offlineReadOnlyNotice" class="notice hidden" role="status" aria-live="polite">SEM INTERNET — consulta somente dos dados previamente salvos (produtos, estoque, categorias e movimentações quando carregados). RH, clientes e financeiro não ficam disponíveis offline. Vendas entram na fila e só são confirmadas após sincronização. <button type="button" class="alt small" id="offlineOpenWorkspace">Abrir venda offline</button></div><aside class="side"><div class="brand">G.E.I<b>360</b></div><div class="company" id="companyLabel">Nenhuma empresa selecionada</div><nav class="nav"><button data-page="home" class="active">Visão geral</button><button data-page="sector">Operação do ramo</button><button data-page="company">Minha empresa</button><button data-page="employees">RH e equipe</button><button data-page="timeclock">Jornada e ponto</button><button data-page="timepayroll">Apuração de jornada</button><button data-page="products">Estoque</button><button data-page="stock">Movimentações</button><button data-page="suppliers">Fornecedores</button><button data-page="customers">Clientes</button><button data-page="categories">Categorias</button><button data-page="sales">Vendas</button><button data-page="purchases">Compras</button><button data-page="finance">Financeiro</button><button data-page="documents">Documentos</button><button data-page="reports">Relatórios</button></nav></aside><main class="main"><header class="top"><b id="pageTitle">Visão geral</b><span><small id="userLabel"></small> <button class="alt small" id="logout">Sair</button></span></header><div class="content" id="view"></div><div id="offlineWorkspace" class="offline-workspace hidden" aria-live="polite"></div></main></div>
@@ -123,11 +135,23 @@ async function offlineCacheKey(path){const uid=session?.user?.id;if(!uid)throw E
 async function getOfflineResponse(path){const db=await offlineDb(),key=await offlineCacheKey(path);return new Promise((resolve,reject)=>{const req=db.transaction('responses','readonly').objectStore('responses').get(key);req.onsuccess=()=>{const row=req.result;db.close();resolve(row&&Date.now()-row.savedAt<24*60*60*1000?row.data:null)};req.onerror=()=>{db.close();reject(req.error)}})}
 async function saveOfflineResponse(path,data){if(!session?.user?.id)return;try{const db=await offlineDb(),key=await offlineCacheKey(path);await new Promise((resolve,reject)=>{const tx=db.transaction('responses','readwrite');tx.objectStore('responses').put({key,userId:session.user.id,companyId:companyId||null,path,savedAt:Date.now(),data});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch(error){console.warn('G.E.I360 cache offline:',error)}}
 async function clearOfflineResponses(userId){if(!userId)return;try{const db=await offlineDb();await new Promise((resolve,reject)=>{const tx=db.transaction('responses','readwrite'),store=tx.objectStore('responses'),req=store.openCursor();req.onsuccess=()=>{const cursor=req.result;if(!cursor)return;if(cursor.value.userId===userId)cursor.delete();cursor.continue()};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch(error){console.warn('G.E.I360 limpeza offline:',error)}}
-function setOfflineNotice(show){const el=$('offlineReadOnlyNotice');if(el)el.classList.toggle('hidden',!show);if(!show)$('offlineWorkspace')?.classList.add('hidden')}
+function setOfflineNotice(show){
+ const shell=$('app'),workspace=$('offlineWorkspace'),view=$('view');
+ const notice=$('offlineReadOnlyNotice');
+ if(notice)notice.classList.toggle('hidden',!show);
+ if(shell)shell.classList.toggle('offline-active',!!show);
+ if(workspace)workspace.classList.toggle('hidden',!show);
+ if(view)view.classList.toggle('hidden',!!show);
+ if(show){const title=$('pageTitle');if(title)title.textContent='Central offline'}
+ else if(view)view.classList.remove('hidden');
+}
 
 function showOfflineMode(){
  if(session?.user?.id&&companyId){
-  $('auth').classList.add('hidden');$('app').classList.remove('hidden');$('offlineMode').classList.add('hidden');setOfflineNotice(true);
+  $('auth').classList.add('hidden');$('app').classList.remove('hidden');$('offlineMode').classList.add('hidden');
+  $('userLabel').textContent=session.user.email||'';
+  $('companyLabel').textContent=companies.find(c=>c.id===companyId)?.name||'Empresa salva neste aparelho';
+  setOfflineNotice(true);
   if(window.GEI360Offline?.render)window.GEI360Offline.render();
   return;
  }
@@ -141,8 +165,9 @@ async function restoreSession(){
    const raw=localStorage.getItem(SESSION_KEY);if(!raw)throw Error('Sem sessão salva neste aparelho.');
    session=JSON.parse(raw);if(!session?.user?.id||!session?.refresh_token)throw Error('Sessão local incompleta.');
    await loadCompanies();if(!companyId)throw Error('Nenhuma empresa foi carregada anteriormente neste aparelho.');
-   await loadRole();$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('userLabel').textContent=session.user.email||'';
-   hideOfflineMode();setOfflineNotice(true);await render();if(window.GEI360Offline?.render)window.GEI360Offline.render();return;
+   $('auth').classList.add('hidden');$('app').classList.remove('hidden');$('userLabel').textContent=session.user.email||'';
+   $('companyLabel').textContent=companies.find(c=>c.id===companyId)?.name||'Empresa salva neste aparelho';
+   hideOfflineMode();setOfflineNotice(true);if(window.GEI360Offline?.render)window.GEI360Offline.render();return;
   }catch(error){console.warn('G.E.I360 início offline:',error);showOfflineMode();return}
  }
  hideOfflineMode();setOfflineNotice(false);
@@ -160,7 +185,7 @@ async function restoreSession(){
  }catch(e){
   if(e instanceof TypeError||/failed to fetch|networkerror|load failed/i.test(e.message||'')){
    session=saved;
-   try{await loadCompanies();if(!companyId)throw Error('Nenhuma empresa disponível no cache local.');await loadRole();await showApp();setOfflineNotice(true);await render();if(window.GEI360Offline?.render)window.GEI360Offline.render()}
+   try{await loadCompanies();if(!companyId)throw Error('Nenhuma empresa disponível no cache local.');await showApp();$('companyLabel').textContent=companies.find(c=>c.id===companyId)?.name||'Empresa salva neste aparelho';setOfflineNotice(true);if(window.GEI360Offline?.render)window.GEI360Offline.render()}
    catch(cacheError){showOfflineMode()}
    return;
   }
@@ -319,7 +344,7 @@ async function loadRole(){if(!companyId){companyRole=null;return}const m=await a
 const oldRender=render;render=async function(){if(companyId)await loadRole();try{const current=companies.find(c=>c.id===companyId);if(current)localStorage.setItem('gei360:last-company-context',JSON.stringify({id:current.id,name:current.name||'Empresa',user_id:session?.user?.id||null,savedAt:new Date().toISOString()}));}catch(e){}$('companyLabel').textContent=companies.find(c=>c.id===companyId)?.name||'Cadastre sua empresa';if(!companyId)setPage('company');else setPage('home')};
 $('logout').onclick=async()=>{const uid=session?.user?.id;try{if(session?.access_token&&navigator.onLine)await api('/auth/v1/logout',{method:'POST'})}catch(e){}try{localStorage.removeItem(SESSION_KEY)}catch(e){}await clearOfflineResponses(uid);setOfflineNotice(false);session=null;companies=[];companyId=null;companyRole=null;employees=[];$('app').classList.add('hidden');$('auth').classList.remove('hidden');$('password').value=''};
 $('offlineRetry').onclick=()=>{if(!navigator.onLine){showOfflineMode();return}restoreSession()};
-$('offlineOpenWorkspace')?.addEventListener('click',()=>{const host=$('offlineWorkspace');if(!host)return;if(host.classList.contains('hidden')){if(window.GEI360Offline?.render)window.GEI360Offline.render();host.classList.remove('hidden');host.scrollIntoView({behavior:'smooth',block:'start'})}else host.classList.add('hidden')});
+$('offlineOpenWorkspace')?.addEventListener('click',()=>{const host=$('offlineWorkspace');if(!host)return;setOfflineNotice(true);if(window.GEI360Offline?.render)window.GEI360Offline.render();host.scrollIntoView({behavior:'smooth',block:'start'})});
 window.addEventListener('offline',showOfflineMode);
 window.addEventListener('online',()=>{if(session?.user?.id||!$('offlineMode').classList.contains('hidden'))restoreSession()});
 let installPrompt=null;
