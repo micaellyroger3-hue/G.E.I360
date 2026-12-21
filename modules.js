@@ -228,7 +228,7 @@ async function erpStartOperationalCamera(videoId,statusId,startButtonId,stopButt
       if(value!==lastCode||now-lastSeenAt>1300){
        lastCode=value;
        status.textContent='Código lido: '+value;
-       const accepted=onCode(value);
+       const accepted=await onCode(value);
        if(accepted!==false)erpBarcodeConfirm();
        status.textContent+=' Câmera continua ativa; retire o produto da imagem para ler o próximo.';
       }

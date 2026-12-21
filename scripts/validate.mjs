@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 const html = fs.readFileSync('index.html', 'utf8');
 const modules = fs.readFileSync('modules.js', 'utf8');
+const inventoryPurchases = fs.readFileSync('inventory-purchases.js', 'utf8');
 const profiles = fs.readFileSync('business-profiles.js', 'utf8');
 const sectorCatalog = fs.readFileSync('sector-smart-stock.js', 'utf8');
 const hr = fs.readFileSync('hr.js', 'utf8');
@@ -15,6 +16,7 @@ const inviteFunction = fs.readFileSync('supabase/functions/invite-company-member
 const functionConfig = fs.readFileSync('supabase/config.toml', 'utf8');
 
 new Function(modules);
+new Function(inventoryPurchases);
 new Function(profiles);
 new Function(sectorCatalog);
 new Function(hr);
@@ -81,8 +83,14 @@ assert.ok(html.includes("if(!navigator.onLine){") && html.includes("verb==='GET'
 assert.ok(html.includes('beforeinstallprompt'), 'Install prompt handling missing');
 assert.ok(/gei360-shell-v[0-9]+/.test(worker), 'Offline shell cache version missing');
 assert.ok(html.includes('session=JSON.parse(raw)') && html.includes('session=saved;') && html.includes('setOfflineNotice(true)'), 'Offline session preservation missing');
-assert.ok(worker.includes('offline-manager.js?v=20261220-01') && worker.includes('gei360-shell-v76'), 'Offline manager must be included in the current PWA shell');
+assert.ok(worker.includes('offline-manager.js?v=20261220-01') && worker.includes('gei360-shell-v77'), 'Offline manager must be included in the current PWA shell');
 assert.ok(offlineManager.includes('create_sale_cart_checkout') && offlineManager.includes('checkout_key') && offlineManager.includes("status='needs_review'"), 'Offline sales must use the idempotent checkout and review state');
+assert.ok(inventoryPurchases.includes('order.versions.push') && inventoryPurchases.includes('Histórico de versões'), 'Supplier order edits must preserve version history');
+assert.ok(inventoryPurchases.includes('inventoryHistory') && inventoryPurchases.includes("write('inventory-history'"), 'Mobile inventory must preserve local count history');
+assert.ok(inventoryPurchases.includes('supplier-price-history') && inventoryPurchases.includes('supplierTools'), 'Supplier price history and tools must be available');
+assert.ok(inventoryPurchases.includes('geiReceiveCameraStart') && inventoryPurchases.includes("erpStartOperationalCamera('geiReceiveVideo'"), 'Purchase receiving must support the managed camera scanner');
+assert.ok(inventoryPurchases.includes("write('receiving-checks',history)") && inventoryPurchases.includes('O estoque oficial continua inalterado'), 'Receiving checks must remain local and not post stock automatically');
+assert.ok(modules.includes('const accepted=await onCode(value)'), 'Barcode validation must finish before a scan is confirmed');
 assert.ok(offlineManager.includes("offline-sales:") && offlineManager.includes('company.user_id') && modules.includes("String(session?.user?.id||'unknown')+':'+companyId"), 'Offline sales cache must be isolated by user and company');
 assert.ok(html.includes('24*60*60*1000') && html.includes('clearOfflineResponses'), 'Offline read cache must expire and clear on logout');
 assert.ok(!/service_role|sb_secret_/i.test(html + modules), 'Private Supabase key found in browser code');
