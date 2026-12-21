@@ -321,7 +321,7 @@ $('logout').onclick=async()=>{const uid=session?.user?.id;try{if(session?.access
 $('offlineRetry').onclick=()=>{if(!navigator.onLine){showOfflineMode();return}restoreSession()};
 $('offlineOpenWorkspace')?.addEventListener('click',()=>{const host=$('offlineWorkspace');if(!host)return;if(host.classList.contains('hidden')){if(window.GEI360Offline?.render)window.GEI360Offline.render();host.classList.remove('hidden');host.scrollIntoView({behavior:'smooth',block:'start'})}else host.classList.add('hidden')});
 window.addEventListener('offline',showOfflineMode);
-window.addEventListener('online',()=>{if(!$('offlineMode').classList.contains('hidden'))restoreSession()});
+window.addEventListener('online',()=>{if(session?.user?.id||!$('offlineMode').classList.contains('hidden'))restoreSession()});
 let installPrompt=null;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;$('offlineInstall').hidden=false});
 $('offlineInstall').onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('offlineInstall').hidden=true};
