@@ -95,7 +95,7 @@
     const result=await window.api('/rest/v1/rpc/create_sale_cart_checkout',{method:'POST',body:{p_company_id:sale.company_id,p_customer_id:sale.customer_id,p_items:sale.items.map(x=>({product_id:x.product_id,quantity:x.quantity})),p_discount:sale.discount,p_notes:sale.notes,p_checkout_key:sale.checkout_key,p_payment_method:sale.payment_method,p_cash_account_id:sale.cash_account_id,p_cash_session_id:sale.cash_session_id,p_cash_received:sale.cash_received}});
     sale.status='synced';sale.synced_at=new Date().toISOString();sale.server_result=result;sale.error=null;synced++;saveQueue(company.id,queue);
    }catch(error){
-    const network=/failed to fetch|networkerror|load failed|timeout|fetch failed|HTTP 5\\d\\d|duplicate key|unique constraint|temporarily unavailable|gateway/i.test(error?.message||'')||!navigator.onLine;
+    const network=/failed to fetch|networkerror|load failed|timeout|fetch failed|HTTP 5\d\d|duplicate key|unique constraint|temporarily unavailable|gateway/i.test(error?.message||'')||!navigator.onLine;
     if(network)break;
     sale.status='needs_review';sale.error=String(error?.message||error);reviewed++;saveQueue(company.id,queue);
    }
