@@ -75,10 +75,14 @@ assert.ok(modules.includes('payload={},oldRow'), 'Updates must not resend compan
 assert.ok(html.includes('id="offlineMode"') && html.includes('MODO OFFLINE'), 'Offline launch screen missing');
 assert.ok(html.includes("window.addEventListener('offline',showOfflineMode)"), 'Offline event handling missing');
 assert.ok(html.includes("window.addEventListener('online'"), 'Online recovery handling missing');
-assert.ok(html.includes("if(!navigator.onLine)throw Error('Modo offline"), 'Offline data access guard missing');
+assert.ok(html.includes("if(!navigator.onLine){if(verb==='GET'&&auth&&isOfflineCacheable(path))"), 'Offline reads must be limited to approved cached GET endpoints');
+assert.ok(html.includes("Modo offline somente para consulta"), 'Offline writes must be blocked explicitly');
+assert.ok(html.includes("indexedDB.open(OFFLINE_DB,1)") && html.includes("userId:session.user.id,companyId:companyId||null"), 'Offline cache must use IndexedDB and record user/company ownership');
+assert.ok(html.includes("function isOfflineCacheable(path)") && html.includes("product_categories"), 'Offline cache allowlist missing core catalog data');
+assert.ok(html.includes("clearOfflineResponses(uid)"), 'Offline cache must be cleared on logout');
 assert.ok(html.includes('beforeinstallprompt'), 'Install prompt handling missing');
 assert.ok(/gei360-shell-v[0-9]+/.test(worker), 'Offline shell cache version missing');
-assert.ok(html.includes('session=saved;showOfflineMode();return;'), 'Offline session preservation missing');
+assert.ok(html.includes("session=JSON.parse(raw)") && html.includes("await loadCompanies()") && html.includes("await loadRole()"), 'Offline startup must restore a previously authenticated session and company context from cache');
 assert.ok(!/service_role|sb_secret_/i.test(html + modules), 'Private Supabase key found in browser code');
 
 for (const file of [
