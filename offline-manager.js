@@ -8,22 +8,22 @@
  const read=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback}catch(_){return fallback}};
  const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
  const escapeText=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const companyContext=()=>read('gei360:last-company-context',null);
- const queueKey=id=>'gei360:offline-sales:'+id;
- const snapshotKey=id=>'gei360:offline-pdv:'+id;
+ const companyContext=()=>{const value=read('gei360:last-company-context',null);return value?{...value,user_id:value.user_id||session?.user?.id||null}:null};
+ const queueKey=company=>'gei360:offline-sales:'+(company.user_id||'unknown')+':'+company.id;
+ const snapshotKey=company=>'gei360:offline-pdv:'+(company.user_id||'unknown')+':'+company.id;
  const ordersKey=id=>'gei360:supplier-orders:'+id;
  const inventoryKey=id=>'gei360:inventory-count:'+id;
  const productsKey=id=>'gei360:inventory-products:'+id;
  const money=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
  const uuid=()=>{if(!crypto?.randomUUID)throw Error('Este navegador não oferece identificador seguro para a venda offline.');return crypto.randomUUID()};
- const readQueue=id=>{const q=read(queueKey(id),[]);return Array.isArray(q)?q:[]};
- function saveQueue(id,rows){write(queueKey(id),rows)}
+ const readQueue=company=>{const q=read(queueKey(company),[]);return Array.isArray(q)?q:[]};
+ function saveQueue(company,rows){write(queueKey(company),rows)}
  const byId=(rows,id)=>rows.find(x=>x.id===id);
  function render(){
   const host=$('offlineWorkspace');if(!host)return;
   const company=companyContext();
   if(!company?.id){host.innerHTML='<h2>Recursos locais</h2><p>Este aparelho ainda não tem uma empresa selecionada. Conecte-se e abra a empresa para preparar os recursos offline.</p>';return}
-  const suffix=':'+company.id,productsRaw=read(productsKey(company.id),[]),inventory=read(inventoryKey(company.id),{counts:{}}),ordersRaw=read(ordersKey(company.id),[]),products=Array.isArray(productsRaw)?productsRaw:[],orders=Array.isArray(ordersRaw)?ordersRaw:[],queue=readQueue(company.id),snap=read(snapshotKey(company.id),null);
+  const suffix=':'+company.id,productsRaw=read(productsKey(company.id),[]),inventory=read(inventoryKey(company.id),{counts:{}}),ordersRaw=read(ordersKey(company.id),[]),products=Array.isArray(productsRaw)?productsRaw:[],orders=Array.isArray(ordersRaw)?ordersRaw:[],queue=readQueue(company),snap=read(snapshotKey(company),null);
   const counted=Object.keys(inventory?.counts||{}).length,pendingOrders=orders.filter(o=>!['Recebido','Cancelado'].includes(o.status)).length,pendingSales=queue.filter(o=>o.status==='pending').length,syncedSales=queue.filter(o=>o.status==='synced').length,blockedSales=queue.filter(o=>o.status==='needs_review').length;
   host.innerHTML='<h2>Recursos locais deste aparelho</h2><p><b>'+escapeText(company.name||'Empresa')+'</b> · dados separados por empresa</p><div class="offline-metrics"><div class="offline-metric"><b>'+products.length+'</b><small>Produtos guardados</small></div><div class="offline-metric"><b>'+counted+'</b><small>Itens contados</small></div><div class="offline-metric"><b>'+pendingOrders+'</b><small>Pedidos locais em aberto</small></div></div>'+
    '<div class="offline-actions-local"><button type="button" id="offlineExportLocal">Exportar rascunhos</button><button type="button" class="alt" id="offlineCheckCache">Verificar arquivos do app</button></div>'+
@@ -66,7 +66,7 @@
     let cashSession=null,cashAccount=null;
     if(method!=='credit'){const sessionId=$p('offlineCashSession').value;cashSession=byId(sessions,sessionId);cashAccount=cashSession&&byId(accounts,cashSession.account_id);if(!cashSession||!cashAccount)throw Error('Não há caixa aberto guardado no aparelho. Para Pix, dinheiro, débito ou transferência, abra o caixa com internet antes de ficar offline.')}
     const row={local_number:String(queue.length+1).padStart(4,'0'),checkout_key:uuid(),company_id:company.id,customer_id:null,items:cart.map(x=>({product_id:x.product_id,quantity:x.quantity,expected_price:x.sale_price})),discount,notes:$p('offlineNotes').value||'Venda iniciada offline; sincronizar após reconexão.',payment_method:method,cash_account_id:cashAccount?.id||null,cash_session_id:cashSession?.id||null,cash_received:Number($p('offlineCashReceived').value||0),created_at:new Date().toISOString(),status:'pending'};
-    queue.push(row);saveQueue(company.id,queue);cart.length=0;$p('offlineDiscount').value='0';$p('offlineNotes').value='';renderCart();drawQueue();$p('offlinePdvStatus').textContent='Venda '+row.local_number+' guardada neste aparelho e aguardando confirmação do servidor. Não entregue como venda confirmada antes da sincronização.';
+    queue.push(row);saveQueue(company,queue);cart.length=0;$p('offlineDiscount').value='0';$p('offlineNotes').value='';renderCart();drawQueue();$p('offlinePdvStatus').textContent='Venda '+row.local_number+' guardada neste aparelho e aguardando confirmação do servidor. Não entregue como venda confirmada antes da sincronização.';
     const summary=$('offlineWorkspace')?.querySelector('.offline-queue-summary');if(summary)summary.textContent='Fila de vendas: '+queue.filter(o=>o.status==='pending').length+' pendente(s) · '+queue.filter(o=>o.status==='synced').length+' sincronizada(s) · '+queue.filter(o=>o.status==='needs_review').length+' para revisão.';
    }catch(e){$p('offlinePdvStatus').textContent=e.message}
   };
@@ -76,8 +76,8 @@
  async function runSyncQueuedSales(){
   if(!navigator.onLine||typeof window.api!=='function')return;
   const company=companyContext();if(!company?.id)return;
-  const snap=read(snapshotKey(company.id),null);if(!snap?.pdv_enabled)return;
-  const queue=readQueue(company.id);let synced=0,reviewed=0;
+  const snap=read(snapshotKey(company),null);if(!snap?.pdv_enabled)return;
+  const queue=readQueue(company);let synced=0,reviewed=0;
   for(const sale of queue.filter(x=>x.status==='pending')){
    try{
     if(sale.company_id!==company.id)throw Error('Empresa da venda não corresponde à empresa selecionada.');
@@ -116,6 +116,6 @@
  }
  function syncQueuedSales(){if(syncPromise)return syncPromise;syncPromise=runSyncQueuedSales().finally(()=>{syncPromise=null});return syncPromise;}
  window.GEI360Offline={render,checkCache,syncQueuedSales};
- if(!navigator.onLine||!$('offlineMode')?.classList.contains('hidden'))render();
+ if(!navigator.onLine&&!$('app')?.classList.contains('hidden'))render();
  if(navigator.onLine&&!$('app')?.classList.contains('hidden'))syncQueuedSales();
 })();
