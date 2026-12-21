@@ -91,7 +91,7 @@ assert.ok(html.includes("if(!navigator.onLine){") && html.includes("verb==='GET'
 assert.ok(html.includes('beforeinstallprompt'), 'Install prompt handling missing');
 assert.ok(/gei360-shell-v[0-9]+/.test(worker), 'Offline shell cache version missing');
 assert.ok(html.includes('session=JSON.parse(raw)') && html.includes('session=saved;') && html.includes('setOfflineNotice(true)'), 'Offline session preservation missing');
-assert.ok(worker.includes('offline-manager.js?v=20261220-01') && worker.includes('gei360-shell-v78'), 'Offline manager must be included in the current PWA shell');
+assert.ok(worker.includes('offline-manager.js?v=20261220-01') && worker.includes('gei360-shell-v79'), 'Offline manager must be included in the current PWA shell');
 assert.ok(offlineManager.includes('create_sale_cart_checkout') && offlineManager.includes('checkout_key') && offlineManager.includes("status='needs_review'"), 'Offline sales must use the idempotent checkout and review state');
 assert.ok(inventoryPurchases.includes('order.versions.push') && inventoryPurchases.includes('Histórico de versões'), 'Supplier order edits must preserve version history');
 assert.ok(inventoryPurchases.includes('inventoryHistory') && inventoryPurchases.includes("write('inventory-history'"), 'Mobile inventory must preserve local count history');
