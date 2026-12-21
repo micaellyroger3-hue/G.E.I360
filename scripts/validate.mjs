@@ -13,6 +13,8 @@ const hrTimeCompliance = fs.readFileSync('hr-time-compliance.js', 'utf8');
 const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
 const worker = fs.readFileSync('sw.js', 'utf8');
 const offlineManager = fs.readFileSync('offline-manager.js', 'utf8');
+const quickstart = fs.readFileSync('microbusiness-quickstart.js', 'utf8');
+const soloPdvQuickCheckout = fs.readFileSync('solo-pdv-quick-checkout.js', 'utf8');
 const inviteFunction = fs.readFileSync('supabase/functions/invite-company-member/index.ts', 'utf8');
 const functionConfig = fs.readFileSync('supabase/config.toml', 'utf8');
 
@@ -25,6 +27,8 @@ new Function(hr);
 new Function(hrTime);
 new Function(hrTimeCompliance);
 new Function(offlineManager);
+new Function(quickstart);
+new Function(soloPdvQuickCheckout);
 const inlineScripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1]).filter(source => source.trim());
 assert.ok(inlineScripts.length > 0, 'index.html must contain application scripts');
@@ -97,6 +101,10 @@ assert.ok(inventoryPurchases.includes("write('receiving-checks',history)") && in
 assert.ok(modules.includes('const accepted=await onCode(value)'), 'Barcode validation must finish before a scan is confirmed');
 assert.ok(offlineManager.includes("offline-sales:") && offlineManager.includes('company.user_id') && modules.includes("String(session?.user?.id||'unknown')+':'+companyId"), 'Offline sales cache must be isolated by user and company');
 assert.ok(html.includes('24*60*60*1000') && html.includes('clearOfflineResponses'), 'Offline read cache must expire and clear on logout');
+assert.ok(html.includes('microbusiness-quickstart.js?v=20261220-01') && html.includes('microbusiness-quickstart.css?v=20261220-01') && worker.includes('./microbusiness-quickstart.js?v=20261220-01') && worker.includes('./microbusiness-quickstart.css?v=20261220-01'), 'Microbusiness quick-start assets must be loaded and cached');
+assert.ok(quickstart.includes('Começar a operar — guia rápido') && quickstart.includes("['owner','admin','manager']") && quickstart.includes("setPage('products')"), 'Quick-start guide must be limited to managers and provide the product shortcut');
+assert.ok(html.includes('solo-pdv-quick-checkout.js?v=20261220-01') && html.includes('solo-pdv-quick-checkout.css?v=20261220-01') && worker.includes('./solo-pdv-quick-checkout.js?v=20261220-01') && worker.includes('./solo-pdv-quick-checkout.css?v=20261220-01'), 'Solo PDV assets must be loaded and cached');
+assert.ok(soloPdvQuickCheckout.includes('gei-solo-sale-options') && soloPdvQuickCheckout.includes('data-label') && soloPdvQuickCheckout.includes('__geiSoloCartObserver'), 'Solo PDV must simplify optional fields and label the mobile cart without leaking observers');
 assert.ok(!/service_role|sb_secret_/i.test(html + modules), 'Private Supabase key found in browser code');
 
 for (const file of [
