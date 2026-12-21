@@ -159,7 +159,10 @@ async function restoreSession(){
   saveSession(fresh);saved=fresh;
  }catch(e){
   if(e instanceof TypeError||/failed to fetch|networkerror|load failed/i.test(e.message||'')){
-   session=saved;showOfflineMode();return;
+   session=saved;
+   try{await loadCompanies();if(!companyId)throw Error('Nenhuma empresa disponível no cache local.');await loadRole();await showApp();setOfflineNotice(true);await render();if(window.GEI360Offline?.render)window.GEI360Offline.render()}
+   catch(cacheError){showOfflineMode()}
+   return;
   }
   try{localStorage.removeItem(SESSION_KEY)}catch(_){}session=null;showLogin();return;
  }
