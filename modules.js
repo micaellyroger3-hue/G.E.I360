@@ -901,8 +901,9 @@ async function geiDreLoad(){
   const revenue=activeSales.reduce((a,s)=>a+Number(s.subtotal??s.total??0),0);
   const discounts=activeSales.reduce((a,s)=>a+Number(s.discount||0),0);
   const netRevenue=activeSales.reduce((a,s)=>a+Number(s.total||0),0);
-  const manualGrossIncome=manual.filter(e=>e.entry_type==='income'&&catMap.get(e.dre_category_id)?.dre_group==='gross_revenue').reduce((a,e)=>a+Number(e.amount||0),0);
+
   const manual=entries.filter(e=>!['sale','purchase'].includes(e.source_type||'')&&e.status!=='cancelled'&&String(e.competence_date||e.due_date||'')>=from&&String(e.competence_date||e.due_date||'')<=to);
+  const manualGrossIncome=manual.filter(e=>e.entry_type==='income'&&catMap.get(e.dre_category_id)?.dre_group==='gross_revenue').reduce((a,e)=>a+Number(e.amount||0),0);
   const totals={};for(const [,label] of GEI_DRE_GROUPS)totals[label]=0;
   totals['Receita bruta']=revenue+manualGrossIncome;
   totals['Deduções da receita']=discounts;
