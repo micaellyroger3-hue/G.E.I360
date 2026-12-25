@@ -53,3 +53,6 @@ create policy cost_centers_company_access on public.cost_centers for all
  using (private.is_company_member(company_id) and private.is_company_module_enabled(company_id,'financeiro'))
  with check (private.has_company_role(company_id,array['owner','admin','manager']) and private.is_company_module_enabled(company_id,'financeiro'));
 grant select,insert,update,delete on public.dre_categories,public.cost_centers to authenticated;
+
+alter table public.sales add column if not exists cost_center_id uuid references public.cost_centers(id) on delete set null;
+create index if not exists sales_company_cost_center_date_idx on public.sales(company_id,cost_center_id,sale_date);
