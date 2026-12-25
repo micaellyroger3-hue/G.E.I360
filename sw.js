@@ -1,11 +1,11 @@
-const CACHE_NAME = 'gei360-shell-v83';
+const CACHE_NAME = 'gei360-shell-v84';
 const APP_SHELL = [
   './',
   './index.html',
   './offline-manager.js?v=20261220-01',
   './manifest.webmanifest',
   './icon.svg',
-  './modules.js?v=20261225-dre-03',
+  './modules.js?v=20261225-dre-04',
   './inventory-purchases.js?v=20261220-mobile-receiving-01',
   './sector-workflows.js?v=20261220-sector-branch-switch-01',
   './microbusiness-quickstart.css?v=20261220-01',
