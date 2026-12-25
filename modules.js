@@ -858,3 +858,70 @@ document.addEventListener('click', async event => {
     button.disabled = false;
   }
 });
+
+/* DRE gerencial por empresa: classificação, centros de custo, alocação e rentabilidade. */
+const GEI_DRE_GROUPS=[
+ ['gross_revenue','Receita bruta','income'],['deductions','Deduções da receita','expense'],
+ ['variable_cost','Custos variáveis / CMV','expense'],['personnel','Pessoal','expense'],
+ ['occupancy','Ocupação','expense'],['administrative','Administrativas','expense'],
+ ['sales_marketing','Vendas e marketing','expense'],['financial','Despesas financeiras','expense'],
+ ['taxes','Impostos e taxas','expense'],['other_income','Outras receitas','income'],['other_expense','Outras despesas','expense']
+];
+const geiDreMoney=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const geiDreEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function geiDreGet(path){return api(path)}
+async function geiDreRender(){
+ document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page==='dre'));
+ $('pageTitle').textContent='DRE e rentabilidade';
+ erpPageShell('DRE gerencial','Resultado por competência, classificação de receitas e despesas, centros de custo e rentabilidade.','<section class="card gei-dre-intro"><b>Visão gerencial da empresa</b><p class="muted">A DRE separa resultado econômico de movimentação de caixa. Cada empresa enxerga somente seus próprios dados.</p><div class="toolbar"><label>De <input id="dreFrom" type="date"></label><label>Até <input id="dreTo" type="date"></label><button id="dreRefresh">Atualizar demonstrativo</button></div></section><div id="dreContent"><div class="card empty">Carregando demonstrativo...</div></div>');
+ const now=new Date(),first=new Date(now.getFullYear(),now.getMonth(),1),fmt=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+ $('dreFrom').value=fmt(first);$('dreTo').value=fmt(now);
+ $('dreRefresh').onclick=()=>geiDreLoad();
+ await geiDreLoad();
+}
+async function geiDreLoad(){
+ const host=$('dreContent');if(!host)return;host.innerHTML='<div class="card empty">Atualizando dados...</div>';
+ try{
+  const cid=encodeURIComponent(companyId);
+  const [entries,sales,items,cats,centers]=await Promise.all([
+   geiDreGet('/rest/v1/financial_entries?select=*&company_id=eq.'+cid+'&order=due_date.asc&limit=5000'),
+   geiDreGet('/rest/v1/sales?select=id,company_id,sale_date,status,subtotal,discount,total,created_at&company_id=eq.'+cid+'&order=sale_date.asc&limit=5000'),
+   geiDreGet('/rest/v1/sale_items?select=id,company_id,sale_id,quantity,unit_cost_snapshot,line_total&company_id=eq.'+cid+'&limit=10000'),
+   geiDreGet('/rest/v1/dre_categories?select=*&company_id=eq.'+cid+'&order=name.asc'),
+   geiDreGet('/rest/v1/cost_centers?select=*&company_id=eq.'+cid+'&order=name.asc')
+  ]);
+  const seed=[['Venda de produtos','income','gross_revenue'],['Serviços prestados','income','gross_revenue'],['Descontos e devoluções','expense','deductions'],['CMV / custo dos produtos','expense','variable_cost'],['Salários e encargos','expense','personnel'],['Aluguel e condomínio','expense','occupancy'],['Água, energia e internet','expense','occupancy'],['Material de escritório','expense','administrative'],['Marketing e divulgação','expense','sales_marketing'],['Juros e tarifas','expense','financial'],['Impostos','expense','taxes'],['Outras receitas','income','other_income'],['Outras despesas','expense','other_expense']];
+  if(!cats.length){for(const [name,entry_type,dre_group] of seed)await api('/rest/v1/dre_categories',{method:'POST',body:{company_id:companyId,name,entry_type,dre_group,created_by:session.user.id}});return geiDreLoad()}
+  const from=$('dreFrom').value,to=$('dreTo').value;
+  if(!from||!to||from>to)throw Error('Informe um período válido.');
+  const catMap=new Map(cats.map(x=>[x.id,x])),centerMap=new Map(centers.map(x=>[x.id,x]));
+  const activeSales=sales.filter(s=>!['draft','cancelled','void'].includes(String(s.status).toLowerCase())&&String(s.sale_date||s.created_at?.slice(0,10)||'')>=from&&String(s.sale_date||s.created_at?.slice(0,10)||'')<=to);
+  const saleIds=new Set(activeSales.map(s=>s.id));
+  const cogs=items.filter(x=>saleIds.has(x.sale_id)).reduce((a,x)=>a+Number(x.quantity||0)*Number(x.unit_cost_snapshot||0),0);
+  const revenue=activeSales.reduce((a,s)=>a+Number(s.subtotal??s.total??0),0);
+  const discounts=activeSales.reduce((a,s)=>a+Number(s.discount||0),0);
+  const netRevenue=activeSales.reduce((a,s)=>a+Number(s.total||0),0);
+  const manual=entries.filter(e=>!['sale','purchase'].includes(e.source_type||'')&&e.status!=='cancelled'&&String(e.competence_date||e.due_date||'')>=from&&String(e.competence_date||e.due_date||'')<=to);
+  const totals={};for(const [,label] of GEI_DRE_GROUPS)totals[label]=0;
+  totals['Receita bruta']=revenue;
+  totals['Deduções da receita']=discounts;
+  totals['Custos variáveis / CMV']=cogs;
+  manual.forEach(e=>{const cat=catMap.get(e.dre_category_id);const group=cat?.dre_group||(e.entry_type==='income'?'other_income':'other_expense');const label=GEI_DRE_GROUPS.find(x=>x[0]===group)?.[1]||'other_expense';totals[label]+=Number(e.amount||0)});
+  const expenseLabels=['Deduções da receita','Custos variáveis / CMV','Pessoal','Ocupação','Administrativas','Vendas e marketing','Despesas financeiras','Impostos e taxas','Outras despesas'];
+  const sumExpenses=expenseLabels.reduce((a,k)=>a+Number(totals[k]||0),0);
+  const gross=netRevenue-cogs,operating=gross-expenseLabels.filter(x=>!['Deduções da receita','Custos variáveis / CMV','Despesas financeiras','Impostos e taxas'].includes(x)).reduce((a,k)=>a+Number(totals[k]||0),0);
+  const net=netRevenue-expenseLabels.reduce((a,k)=>a+Number(totals[k]||0),0)+Number(totals['Outras receitas']||0);
+  const pct=(v,b)=>b?((v/b)*100).toFixed(1).replace('.',',')+'%':'—';
+  const moneyRows=[['Receita bruta',revenue],['(-) Deduções da receita',discounts],['Receita líquida',netRevenue],['(-) CMV / custos variáveis',cogs],['Lucro bruto',gross],['(-) Despesas operacionais',expenseLabels.filter(x=>!['Deduções da receita','Custos variáveis / CMV','Despesas financeiras','Impostos e taxas'].includes(x)).reduce((a,k)=>a+Number(totals[k]||0),0)],['Resultado operacional',operating],['(-) Despesas financeiras e impostos',Number(totals['Despesas financeiras']||0)+Number(totals['Impostos e taxas']||0)],['(+) Outras receitas',Number(totals['Outras receitas']||0)],['(-) Outras despesas',Number(totals['Outras despesas']||0)],['Resultado líquido gerencial',net]];
+  const unclassified=manual.filter(e=>!e.dre_category_id).length;
+  const byCenter=centers.map(c=>({name:c.name,total:manual.filter(e=>e.cost_center_id===c.id).reduce((a,e)=>a+(e.entry_type==='income'?1:-1)*Number(e.amount||0),0)}));
+  host.innerHTML='<div class="gei-dre-kpis"><div class="card"><small>Receita líquida</small><strong>'+geiDreMoney(netRevenue)+'</strong></div><div class="card"><small>Lucro bruto</small><strong>'+geiDreMoney(gross)+'</strong><em>Margem '+pct(gross,netRevenue)+'</em></div><div class="card"><small>Resultado operacional</small><strong>'+geiDreMoney(operating)+'</strong></div><div class="card"><small>Resultado líquido gerencial</small><strong>'+geiDreMoney(net)+'</strong><em>Margem líquida '+pct(net,netRevenue)+'</em></div></div><section class="card"><h3>Demonstrativo do resultado</h3><div class="tablewrap"><table><thead><tr><th>Conta</th><th>Valor no período</th></tr></thead><tbody>'+moneyRows.map((r,i)=>'<tr class="'+([2,4,6,10].includes(i)?'gei-dre-total':'')+'"><td>'+r[0]+'</td><td>'+geiDreMoney(r[1])+'</td></tr>').join('')+'</tbody></table></div><small class="muted">CMV calculado por custo unitário salvo nos itens das vendas; vendas antigas sem custo histórico podem subestimar o CMV.</small></section><section class="card"><h3>Classificação gerencial</h3><p class="muted">Classifique cada lançamento para que ele entre na linha correta da DRE.</p><div class="tablewrap"><table><thead><tr><th>Lançamento</th><th>Tipo / valor</th><th>Categoria gerencial</th><th>Centro de custo</th></tr></thead><tbody>'+manual.map(e=>'<tr><td>'+geiDreEsc(e.description)+'</td><td>'+geiDreEsc(e.entry_type)+' · '+geiDreMoney(e.amount)+'</td><td><select data-dre-cat="'+e.id+'"><option value="">Sem classificação</option>'+cats.filter(c=>c.entry_type===e.entry_type).map(c=>'<option value="'+c.id+'" '+(e.dre_category_id===c.id?'selected':'')+'>'+geiDreEsc(c.name)+'</option>').join('')+'</select></td><td><select data-dre-center="'+e.id+'"><option value="">Sem centro</option>'+centers.map(c=>'<option value="'+c.id+'" '+(e.cost_center_id===c.id?'selected':'')+'>'+geiDreEsc(c.name)+'</option>').join('')+'</select></td></tr>').join('')+'</tbody></table></div><p class="muted">'+unclassified+' lançamento(s) sem categoria gerencial.</p></section><div class="gei-dre-two"><section class="card"><h3>Centros de custo</h3><form id="dreCenterForm" class="toolbar"><input name="name" placeholder="Novo centro (ex.: Loja, Delivery)" required><button>Adicionar</button></form><div>'+centers.map(c=>'<p>'+geiDreEsc(c.name)+'</p>').join('')+'</div></section><section class="card"><h3>Categorias gerenciais</h3><form id="dreCatForm" class="grid"><input name="name" placeholder="Nome da categoria" required><select name="entry_type"><option value="expense">Despesa</option><option value="income">Receita</option></select><select name="dre_group">'+GEI_DRE_GROUPS.map(g=>'<option value="'+g[0]+'">'+g[1]+'</option>').join('')+'</select><button>Adicionar categoria</button></form><div>'+cats.map(c=>'<p>'+geiDreEsc(c.name)+' · '+geiDreEsc(c.dre_group)+'</p>').join('')+'</div></section></div><section class="card"><h3>Resultado por centro de custo</h3>'+ (byCenter.length?'<div class="tablewrap"><table><thead><tr><th>Centro</th><th>Resultado alocado*</th></tr></thead><tbody>'+byCenter.map(c=>'<tr><td>'+geiDreEsc(c.name)+'</td><td>'+geiDreMoney(c.total)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">Cadastre centros de custo e aloque os lançamentos para visualizar a distribuição.</p>')+'<small class="muted">*Resultado por centro considera apenas lançamentos financeiros manuais já alocados, não rateia automaticamente CMV ou receita das vendas.</small></section>';
+  host.querySelectorAll('[data-dre-cat]').forEach(el=>el.onchange=async()=>{try{await api('/rest/v1/financial_entries?id=eq.'+el.dataset.dreCat,{method:'PATCH',body:{dre_category_id:el.value||null}});await geiDreLoad()}catch(e){alert('Falha ao classificar: '+e.message)}});
+  host.querySelectorAll('[data-dre-center]').forEach(el=>el.onchange=async()=>{try{await api('/rest/v1/financial_entries?id=eq.'+el.dataset.dreCenter,{method:'PATCH',body:{cost_center_id:el.value||null}});await geiDreLoad()}catch(e){alert('Falha ao alocar: '+e.message)}});
+  $('dreCenterForm').onsubmit=async ev=>{ev.preventDefault();try{await api('/rest/v1/cost_centers',{method:'POST',body:{company_id:companyId,name:new FormData(ev.target).get('name'),created_by:session.user.id}});await geiDreLoad()}catch(e){alert('Falha ao criar centro: '+e.message)}};
+  $('dreCatForm').onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);try{await api('/rest/v1/dre_categories',{method:'POST',body:{company_id:companyId,name:f.get('name'),entry_type:f.get('entry_type'),dre_group:f.get('dre_group'),created_by:session.user.id}});await geiDreLoad()}catch(e){alert('Falha ao criar categoria: '+e.message)}};
+ }catch(e){host.innerHTML='<div class="card notice">Não foi possível montar a DRE: '+geiDreEsc(e.message)+'</div>'}
+}
+
+const geiDreSetPageBase=setPage;
+setPage=async function(page){if(page==='dre'){if(!geiPageIsEnabled('finance')){erpPageShell('Acesso não permitido','Habilite o módulo Financeiro para consultar a DRE.','');return}return geiDreRender()}return geiDreSetPageBase(page)};
