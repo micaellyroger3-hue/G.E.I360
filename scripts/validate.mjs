@@ -2,9 +2,6 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 
-assert.ok(modules.includes('geiDreGroupLabel') && modules.includes('missingCostRows'), 'DRE must show readable categories and missing historical costs');
-assert.ok(modules.includes('manualDeductions') && modules.includes('prevNetRevenue'), 'DRE must reconcile deductions and previous-period revenue');
-assert.ok(modules.includes('is_active=eq.true') && modules.includes("company_id=eq.'+cid"), 'DRE queries and updates must remain company-scoped');
 
 const html = fs.readFileSync('index.html', 'utf8');
 const modules = fs.readFileSync('modules.js', 'utf8');
@@ -22,6 +19,10 @@ const quickstart = fs.readFileSync('microbusiness-quickstart.js', 'utf8');
 const soloPdvQuickCheckout = fs.readFileSync('solo-pdv-quick-checkout.js', 'utf8');
 const inviteFunction = fs.readFileSync('supabase/functions/invite-company-member/index.ts', 'utf8');
 const functionConfig = fs.readFileSync('supabase/config.toml', 'utf8');
+assert.ok(modules.includes('geiDreGroupLabel') && modules.includes('missingCostRows'), 'DRE must show readable categories and missing historical costs');
+assert.ok(modules.includes('manualDeductions') && modules.includes('prevNetRevenue'), 'DRE must reconcile deductions and previous-period revenue');
+assert.ok(modules.includes('is_active=eq.true') && modules.includes("company_id=eq.'+cid"), 'DRE queries and updates must remain company-scoped');
+
 
 new Function(modules);
 new Function(inventoryPurchases);
