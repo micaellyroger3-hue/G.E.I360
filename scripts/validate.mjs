@@ -20,7 +20,7 @@ const soloPdvQuickCheckout = fs.readFileSync('solo-pdv-quick-checkout.js', 'utf8
 const inviteFunction = fs.readFileSync('supabase/functions/invite-company-member/index.ts', 'utf8');
 const functionConfig = fs.readFileSync('supabase/config.toml', 'utf8');
 assert.ok(modules.includes('geiDreGroupLabel') && modules.includes('missingCostRows'), 'DRE must show readable categories and missing historical costs');
-assert.ok(modules.includes('manualDeductions') && modules.includes('prevNetRevenue'), 'DRE must reconcile deductions and previous-period revenue');
+assert.ok(modules.includes('manualDeductions') && modules.includes('prevNetRevenue') && modules.includes('syncDreGroups'), 'DRE must reconcile deductions and previous-period revenue');
 assert.ok(modules.includes('is_active=eq.true') && modules.includes("company_id=eq.'+cid"), 'DRE queries and updates must remain company-scoped');
 
 
@@ -97,12 +97,12 @@ assert.ok(html.includes("if(!navigator.onLine){") && html.includes("verb==='GET'
 assert.ok(html.includes('beforeinstallprompt'), 'Install prompt handling missing');
 assert.ok(/gei360-shell-v[0-9]+/.test(worker), 'Offline shell cache version missing');
 assert.ok(html.includes('session=JSON.parse(raw)') && html.includes('session=saved;') && html.includes('setOfflineNotice(true)'), 'Offline session preservation missing');
-assert.ok(worker.includes('offline-manager.js?v=20261220-01') && worker.includes('gei360-shell-v86'), 'Offline manager must be included in the current PWA shell');
+assert.ok(worker.includes('offline-manager.js?v=20261220-01') && worker.includes('gei360-shell-v87'), 'Offline manager must be included in the current PWA shell');
 assert.ok(html.includes("shell.classList.toggle('offline-active',!!show)") && html.includes("workspace.classList.toggle('hidden',!show)") && html.includes("view.classList.toggle('hidden',!!show)"), 'Offline mode must render an isolated workspace instead of the online module navigation');
 assert.ok(html.includes("hideOfflineMode();setOfflineNotice(true);if(window.GEI360Offline?.render)window.GEI360Offline.render();return;") && !html.includes("hideOfflineMode();setOfflineNotice(true);await render();if(window.GEI360Offline?.render)"), 'Offline session restoration must not call the online dashboard/module permission gate');
 assert.ok(html.includes("offlineOpenWorkspace") && html.includes("setOfflineNotice(true);if(window.GEI360Offline?.render)window.GEI360Offline.render();host.scrollIntoView"), 'Offline workspace action must open the offline workspace without toggling back to blocked navigation');
 assert.ok(html.includes('.shell.offline-active .side{display:none!important}') && html.includes('.shell.offline-active #view{display:none!important}') && html.includes('.shell.offline-active #offlineWorkspace{display:block!important;'), 'Offline shell must hide online navigation and display the local workspace');
-assert.ok(worker.includes('gei360-shell-v86'), 'Offline workspace fix must invalidate the previous PWA shell cache');
+assert.ok(worker.includes('gei360-shell-v87'), 'Offline workspace fix must invalidate the previous PWA shell cache');
 assert.ok(offlineManager.includes('create_sale_cart_checkout') && offlineManager.includes('checkout_key') && offlineManager.includes("status='needs_review'"), 'Offline sales must use the idempotent checkout and review state');
 assert.ok(inventoryPurchases.includes('order.versions.push') && inventoryPurchases.includes('Histórico de versões'), 'Supplier order edits must preserve version history');
 assert.ok(inventoryPurchases.includes('inventoryHistory') && inventoryPurchases.includes("write('inventory-history'"), 'Mobile inventory must preserve local count history');
