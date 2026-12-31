@@ -7,7 +7,7 @@
 - Apresentação: https://micaellyroger3-hue.github.io/G.E.I360/apresentacao-mercadinhos.html
 - Formato: PWA instalável em Android e desktop.
 - Publicação: GitHub Pages.
-- Dados empresariais e autenticação exigem internet; o cache offline mantém apenas o shell estático.
+- Autenticação e operações oficiais no Supabase exigem internet. O PWA mantém recursos locais limitados (rascunhos de inventário/pedidos e fila de vendas); vendas offline ficam pendentes e só são confirmadas após reconexão, revalidação e processamento transacional. Não anunciar operação integral offline.
 
 ## Princípio do produto
 O G.E.I360 é o produto independente. Cada empresa cliente possui sua própria identidade, usuários, cadastros, estoque, compras, vendas, caixa, financeiro e configurações. O catálogo é multissetorial: mercados e hortifrutis; restaurantes, lanchonetes, pizzarias e padarias; varejo; serviços; distribuidoras; e-commerce; construção e outros. Cada empresa ativa somente os módulos que utiliza.
@@ -46,13 +46,17 @@ Uma empresa-piloto pode validar o produto em operação real, mas não define o 
 - **RH:** cálculos e apuração são gerenciais; não substituem folha oficial, eSocial, FGTS Digital nem REP-P/REP-A/REP-C homologado.
 - **Operações por ramo:** registros operacionais específicos não devem ser confundidos com automações de estoque, produção, logística, caixa ou financeiro, salvo integração expressamente implementada e testada.
 
-## Estado técnico verificado em 15/12/2026
-- Supabase: projeto ativo/saudável, PostgreSQL 17.
-- Tabelas do schema public: 45; RLS habilitado em 45/45.
-- Histórico remoto de migrations consultado: 60 versões.
-- Edge Functions ativas: `inter-pix` (JWT obrigatório) e `invite-company-member` (JWT obrigatório).
-- GitHub Actions: validação da branch principal concluída com sucesso; há execução de deploy do Pages concluída com sucesso em commit anterior.
-- Arquivos JavaScript principais e scripts inline conferidos por compilação de sintaxe; manifest JSON válido; referências dos assets no HTML e service worker coincidem.
+## Estado técnico verificado em 31/12/2026
+- Supabase principal: projeto `mxikqdarqgatqoecfprg`, status `ACTIVE_HEALTHY`, PostgreSQL 17.11.
+- Schema `public`: 47 tabelas-base; RLS habilitado em 47/47.
+- Histórico remoto do Supabase: 66 migrations; a árvore de migrations da branch `main` ainda precisa de reconciliação integral com o histórico remoto antes de qualquer operação de schema.
+- Storage: bucket `company-documents` privado.
+- GitHub: commit principal mais recente consultado `b0b2170c65bf81b57d004b07940271f2977cc9a2` (27/12/2026).
+- GitHub Actions nesse commit: validação concluída com sucesso e deploy do GitHub Pages concluído com sucesso (run 388; 31/12/2026).
+- PWA: manifest e service worker presentes; shell offline com recursos locais limitados e fila de vendas pendentes, sem confirmação de venda até sincronização transacional.
+- Advisor de performance: uma sobreposição de policies SELECT em `financial_entries` e avisos de índices sem uso; não remover índices sem observar consultas/carga.
+- PR #48 continua aberta, em rascunho e não mergeável; descreve reconciliação de migrations e não deve ser integrada nem usada para `db push`/`migration repair` sem revisão, backup e ensaio de restauração.
+- Acesso ao Vercel não foi verificado nesta auditoria; o fluxo de publicação configurado no repositório é GitHub Pages.
 
 ## Avisos de segurança e desempenho observados
 - Supabase Auth: proteção contra senhas vazadas desativada (configuração/plano; não é bug de JavaScript).
@@ -62,7 +66,7 @@ Uma empresa-piloto pode validar o produto em operação real, mas não define o 
 - O Advisor lista índices sem uso; não remover sem observar carga real e validar as consultas.
 
 ## Bloqueios antes de clientes pagantes
-1. Reconciliar integralmente os arquivos locais e as 60 versões remotas de migrations. PR #48 continua em rascunho e contém validação falhando por branch/validador desatualizados. Não executar `db push`, `db reset --linked` ou `migration repair` antes da reconciliação e backup.
+1. Reconciliar integralmente os arquivos de migration da branch `main` com as 66 versões remotas. PR #48 está em rascunho, não mergeável e documenta uma divergência histórica; não integrar nem executar `db push`, `db reset --linked` ou `migration repair` antes da reconciliação e backup.
 2. Produzir backup lógico completo, cópia dos objetos Storage e configuração Auth/Edge Functions, e comprovar restauração em projeto separado. Não há prova de restauração integral concluída.
 3. Homologar isolamento multiempresa e matriz owner/admin/manager/employee/viewer com contas reais de teste.
 4. Homologar PWA, câmera, som, vibração, scanner físico, caixa solo, vendas, recebimento, upload/download no Android e desktop.
@@ -76,4 +80,4 @@ Uma empresa-piloto pode validar o produto em operação real, mas não define o 
 - Não executar migrations de produção sem backup restaurável e revisão do diff.
 - Não anunciar integração real quando há apenas configuração ou lançamento interno.
 
-Consulte `docs/TECHNICAL_AUDIT_2026-12-15.md` para a auditoria e o histórico de desenvolvimento.
+Consulte `docs/TECHNICAL_AUDIT_2026-12-15.md` e a PR #48 para o histórico de reconciliação. Os números acima refletem a verificação de 31/12/2026.
