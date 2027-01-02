@@ -104,7 +104,7 @@ categoryFilter?.addEventListener('change',()=>{selectedCategory=categoryFilter.v
   p_cash_session_id:selectedCashSession?.id||null,
   p_cash_received:Number(f.get('cash_received')||0)
  }});
- message($('view'),f.get('payment_method')==='credit'?'Venda registrada. O cartão ficou em A receber, aguardando a liquidação da operadora.':'Venda registrada; estoque, caixa e financeiro atualizados na mesma operação.','success');
+ message($('view'),['credit','debit'].includes(f.get('payment_method'))?'Venda registrada. O cartão ficou em A receber, aguardando a liquidação da operadora.':'Venda registrada; estoque, caixa e financeiro atualizados na mesma operação.','success');
  await erpRenderSales();
  return;
 }
